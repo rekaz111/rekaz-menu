@@ -234,8 +234,16 @@ function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 const orderOpen = () => document.getElementById('orderModal').classList.contains('open');
 
+const FORM_KEY = 'rekaz-form';
+function loadForm() {
+  try { Object.assign(vals, JSON.parse(localStorage.getItem(FORM_KEY) || '{}')); } catch (e) {}
+}
+function saveForm() {
+  try { localStorage.setItem(FORM_KEY, JSON.stringify(vals)); } catch (e) {}
+}
 function readVals() {
   document.querySelectorAll('#orderBody [data-f]').forEach(el => vals[el.dataset.f] = el.value);
+  saveForm();
 }
 function field(key, label, o = {}) {
   return `<div class="field"><label class="lbl" for="f-${key}">${label}${o.req ? ' <span class="req">*</span>' : ''}</label>
@@ -363,7 +371,6 @@ function submitOrder() {
   window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(buildMessage())}`, '_blank');
   Object.keys(cart).forEach(k => delete cart[k]);
   document.querySelectorAll('[data-qnum]').forEach(el => el.textContent = '0');
-  Object.keys(vals).forEach(k => delete vals[k]);
   saveCart();
   orderType = null;
   updateBar();
@@ -391,6 +398,12 @@ document.addEventListener('click', e => {
   } else if (t.id === 'oSend') {
     submitOrder();
   }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.f) { vals[e.target.dataset.f] = e.target.value; saveForm(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.f) { vals[e.target.dataset.f] = e.target.value; saveForm(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModal('orderModal'); closeModal('okModal'); }
@@ -540,6 +553,7 @@ langBtn.onclick = () => {
   langBtn.textContent = en ? 'عربي' : 'English';
 };
 loadCart();
+loadForm();
 fillSlots();
 render();
 window.addEventListener('load', () => { updateBar(); addScrollHints(); });
