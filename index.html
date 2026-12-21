@@ -15,9 +15,9 @@ header{position:sticky;top:0;z-index:10;background:var(--green-d);border-bottom:
 nav a{color:#fff;text-decoration:none;margin-inline-start:14px;padding:6px 2px;border-bottom:2px solid transparent}
 nav a:hover{color:var(--gold-l);border-color:var(--gold)}
 main{padding:30px 12px 50px}
-.stage{max-width:1000px;margin:0 auto}
+.stage{max-width:1120px;margin:0 auto}
 .board{position:relative;padding:18px;background:var(--green-d);border-radius:22px;box-shadow:0 18px 40px rgba(20,42,11,.35)}
-.book{position:relative;height:600px;perspective:2400px;cursor:pointer;user-select:none;touch-action:pan-y}
+.book{position:relative;height:min(780px,calc(100vh - 240px));min-height:480px;perspective:2400px;cursor:pointer;user-select:none;touch-action:pan-y}
 .sheet{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
 .sheet.flipped{transform:rotateY(-180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffdf6;border:1px solid #d8cfb0;padding:22px;overflow:auto;cursor:default}
@@ -58,7 +58,7 @@ html.lang-en .en{display:inline}
 html.lang-en .ar{display:none}
 .lang-btn{background:transparent;color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer}
 .lang-btn:hover{background:var(--gold);color:var(--green-d)}
-@media (max-width:700px){.book{height:540px}.three,.food{height:210px}.face{padding:14px}}
+@media (max-width:700px){.book{height:min(700px,calc(100svh - 270px));min-height:440px}header{padding:8px 12px}.brand{font-size:18px}nav a{margin-inline-start:10px;font-size:14px}main{padding:16px 10px 30px}.three,.food{height:210px}.face{padding:14px}}
 
 /* ===== الطلب والسلة ===== */
 body{padding-bottom:86px}
@@ -102,6 +102,7 @@ body{padding-bottom:86px}
 .order-slot{flex-direction:column;justify-content:center;text-align:center}
 .qty{gap:8px}
 .qbtn{width:36px;height:36px;font-size:20px}
+.ctrl{margin-top:10px}
 </style>
 </head>
 <body>
