@@ -153,9 +153,7 @@ const PRODUCTS = [
   { id: 'karak',   name: 'كرك',                      en: 'Karak',                       price: '', mafrazat: false },
   { id: 'lemon',   name: 'شاي بالليمون',             en: 'Lemon tea',                   price: '', mafrazat: false },
   { id: 'gurs',    name: 'قرص عقيلي',                en: 'Gurs Aqeeli',                 price: '', mafrazat: false },
-  { id: 'date',    name: 'كيكة التمر',               en: 'Date cake',                   price: '', mafrazat: false },
   { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: '', mafrazat: false },
-  { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: '', mafrazat: false },
   { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: false },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
@@ -375,9 +373,9 @@ const PAGES = [
   `<h2>${L('شاي بالليمون', 'Lemon Tea')}</h2><div id="lemon3d" class="three"></div><p class="hint">${L('شاي مع ليمون', 'Tea with lemon')}</p>${slot('lemon')}`,
   `<h2>${L('منقوشة البرجر', 'Burger Manakish')}</h2><div id="burger3d" class="three"></div><p class="desc">${L('عجينة منقوشة مخبوزة ومحمّرة، محشوة بقطعة لحم برجر مشوية، وجبنة شيدر ذايبة، وشرائح طماط، وخس طازج.', 'Golden baked manakish dough, filled with a grilled beef burger patty, melted cheddar cheese, tomato slices and fresh lettuce.')}</p>`,
   `<h2>${L('قرص عقيلي', 'Gurs Aqeeli')}</h2><div id="gurs3d" class="three"></div><p class="desc">${L('قرص عقيلي إماراتي طري بالزعفران، ثلاث طبقات مغطاة بصوص الزعفران الذايب، ومزيّن بخيوط زعفران وبتلات ورد.', 'Soft Emirati saffron Gurs Aqeeli, three layers topped with melted saffron sauce and garnished with saffron threads and rose petals.')}</p>${slot('gurs')}`,
-  `<h2>${L('كيكة التمر', 'Date Cake')}</h2><div id="datecake3d" class="three"></div><p class="desc">${L('كيكة تمر طرية بقطع التمر، مغطاة بصوص الكراميل السايل ومزيّنة بقطع الجوز.', 'Soft date cake with date pieces, topped with flowing caramel sauce and walnut pieces.')}</p>${slot('date')}`,
+  `<h2>${L('كيكة التمر', 'Date Cake')}</h2><div id="datecake3d" class="three"></div><p class="desc">${L('كيكة تمر طرية بقطع التمر، مغطاة بصوص الكراميل السايل ومزيّنة بقطع الجوز.', 'Soft date cake with date pieces, topped with flowing caramel sauce and walnut pieces.')}</p>`,
   `<h2>${L('بانكيك بالتلبينة', 'Talbina Pancakes')}</h2><div id="pancake3d" class="three"></div><p class="desc">${L('بانكيك طري بالتلبينة، ثلاث حبات ذهبية مغطاة بصوص التلبينة السايل، ومزيّنة بخيوط الزعفران.', 'Soft talbina pancakes, a stack of three golden pancakes topped with flowing talbina sauce and garnished with saffron threads.')}</p>${slot('pancake')}`,
-  `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>${slot('cookie')}`,
+  `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>`,
   `<h2>${L('تلبينة', 'Talbina')}</h2><div id="jar3d" class="three"></div><p class="desc">${L('تلبينة ركاز من الشعير المطحون، في علبة محكمة الإغلاق.', 'REKAZ talbina from ground barley, in a sealed jar.')}</p>${slot('jar')}`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
