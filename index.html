@@ -274,8 +274,7 @@ function renderOrder() {
 
   if (orderType === 'car') {
     h += field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
-       + field('car', L('رقم السيارة', 'Car plate number'), { req: true, ph: 'مثال: A 12345' })
-       + field('name', L('الاسم (اختياري)', 'Name (optional)'));
+       + field('car', L('رقم السيارة', 'Car plate number'), { req: true, ph: 'مثال: A 12345' });
   } else if (orderType === 'home') {
     h += field('name', L('الاسم', 'Name'), { req: true })
        + field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
@@ -337,7 +336,6 @@ function buildMessage() {
   ];
   if (orderType === 'car') {
     out.push(`رقم السيارة: ${vals.car.trim()}`);
-    if (vals.name?.trim()) out.push(`الاسم: ${vals.name.trim()}`);
   } else {
     out.push(`الاسم: ${vals.name.trim()}`);
     out.push(`الإمارة: ${vals.emirate}`);
