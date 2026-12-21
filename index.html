@@ -28,7 +28,7 @@ main{padding:30px 12px 50px}
 .btn{background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:9px 18px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--gold);color:var(--green-d)}
 h2{color:var(--green);margin:0 0 12px}
-.three{width:100%;height:400px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#2c5418,var(--green-d));position:relative;overflow:hidden;cursor:grab}
+.three{width:100%;height:300px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#2c5418,var(--green-d));position:relative;overflow:hidden;cursor:grab}
 .three canvas{display:block;width:100%!important;height:100%!important}
 .three-full{position:fixed;inset:0;z-index:1000;display:none;background:radial-gradient(circle at 50% 40%,#2c5418,var(--green-d));cursor:grab}
 .three-full.on{display:block}
@@ -58,11 +58,11 @@ html.lang-en .en{display:inline}
 html.lang-en .ar{display:none}
 .lang-btn{background:transparent;color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer}
 .lang-btn:hover{background:var(--gold);color:var(--green-d)}
-@media (max-width:700px){.book{height:460px}.three,.food{height:300px}.face{padding:14px}}
+@media (max-width:700px){.book{height:540px}.three,.food{height:210px}.face{padding:14px}}
 
 /* ===== الطلب والسلة ===== */
 body{padding-bottom:86px}
-.order-slot{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.order-slot{margin-top:10px;padding:10px 14px;border:1px solid var(--gold);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .price-line{font-weight:800;color:#7a5a10;font-size:16px}
 .qty{display:inline-flex;align-items:center;gap:14px;direction:ltr}
 .qbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:var(--green);color:var(--gold-l);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
@@ -98,6 +98,10 @@ body{padding-bottom:86px}
 .center{text-align:center}
 .send-btn{width:100%;margin-top:6px}
 @media (max-width:480px){.grid2{grid-template-columns:1fr}}
+.face{-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.order-slot{flex-direction:column;justify-content:center;text-align:center}
+.qty{gap:8px}
+.qbtn{width:36px;height:36px;font-size:20px}
 </style>
 </head>
 <body>
@@ -422,7 +426,10 @@ let dragStartX = null, dragMoved = false, dragDir = 0, dragProgress = 0, justDra
 function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; }
 function clearSheetStyle(el) { el.style.transition = ''; el.style.transform = ''; }
 book.addEventListener('pointerdown', e => {
-  if (e.target.closest('canvas, a, button')) return;
+  if (e.target.closest('canvas, a, button, input, select, textarea')) return;
+  // صفحة قابلة للتمرير عمودياً: لا نلتقط اللمس حتى يقدر الزبون ينزل بإصبعه
+  const face = e.target.closest('.face');
+  if (face && face.scrollHeight > face.clientHeight + 4) return;
   dragStartX = e.clientX; dragMoved = false; dragDir = 0; dragProgress = 0; justDragged = false;
   book.setPointerCapture(e.pointerId);
 });
