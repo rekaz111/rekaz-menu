@@ -163,6 +163,17 @@ const vals = {};          // قيم الحقول (تبقى عند إعادة ا�
 const slot = id => `<div class="order-slot" data-pid="${id}"></div>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const CART_KEY = 'rekaz-cart';
+function loadCart() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+    Object.entries(d).forEach(([k, v]) => { if (PID[k] && v > 0) cart[k] = v; });
+  } catch (e) {}
+}
+function saveCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+}
+
 function fillSlots() {
   document.querySelectorAll('.order-slot').forEach(el => {
     const p = PID[el.dataset.pid];
@@ -170,13 +181,14 @@ function fillSlots() {
       <div class="price-line">${p.price !== '' ? p.price + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</div>
       <div class="qty">
         <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
-        <span class="qnum" data-qnum="${p.id}">0</span>
+        <span class="qnum" data-qnum="${p.id}">${cart[p.id] || 0}</span>
         <button class="qbtn" type="button" data-act="plus" data-pid="${p.id}" aria-label="زيادة">+</button>
       </div>`;
   });
 }
 function setQty(id, n) {
   if (n <= 0) delete cart[id]; else cart[id] = n;
+  saveCart();
   document.querySelectorAll(`[data-qnum="${id}"]`).forEach(el => el.textContent = cart[id] || 0);
   updateBar();
 }
@@ -187,7 +199,7 @@ function cartTotal() {
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
   return { sum, complete };
 }
-function updateBar() { document.getElementById('cartCount').textContent = cartCount(); }
+function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -318,6 +330,7 @@ function submitOrder() {
   Object.keys(cart).forEach(k => delete cart[k]);
   document.querySelectorAll('[data-qnum]').forEach(el => el.textContent = '0');
   Object.keys(vals).forEach(k => delete vals[k]);
+  saveCart();
   orderType = null;
   updateBar();
   closeModal('orderModal');
@@ -473,8 +486,10 @@ langBtn.onclick = () => {
   document.documentElement.lang = en ? 'en' : 'ar';
   langBtn.textContent = en ? 'عربي' : 'English';
 };
+loadCart();
 fillSlots();
 render();
+window.addEventListener('load', updateBar);
 </script>
 
 <script>
