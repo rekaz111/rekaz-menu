@@ -449,24 +449,30 @@ function goto(p) { n = p % 2 === 0 ? p / 2 : (p + 1) / 2; render(); }
 document.getElementById('next').onclick = next;
 document.getElementById('prev').onclick = prev;
 // سحب الصفحة بالماوس أو الإصبع: الصفحة تتبع الحركة، وتنقلب إذا تجاوزت منتصف المسافة
-let vScroll = null;   // تمرير عمودي داخل صفحة طويلة
-let dragStartX = null, dragMoved = false, dragDir = 0, dragProgress = 0, justDragged = false, lastWheel = 0;
+let dragStartX = null, dragStartY = 0, dragMoved = false, dragDir = 0, dragProgress = 0, justDragged = false, lastWheel = 0;
+let dragMode = null;      // 'flip' = تقليب الصفحة، 'scroll' = تمرير الصفحة الطويلة
+let scrollFace = null, scrollTop0 = 0;
 function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; }
 function clearSheetStyle(el) { el.style.transition = ''; el.style.transform = ''; }
 book.addEventListener('pointerdown', e => {
-  if (e.target.closest('a, button, input, select, textarea')) return;   // السحب يبدأ حتى فوق الرسم ثلاثي الأبعاد
-  // صفحة قابلة للتمرير عمودياً: لا نلتقط اللمس حتى يقدر الزبون ينزل بإصبعه
+  if (e.target.closest('a, button, input, select, textarea')) return;
+  dragStartX = e.clientX; dragStartY = e.clientY;
+  dragMoved = false; dragDir = 0; dragProgress = 0; justDragged = false; dragMode = null;
   const face = e.target.closest('.face');
-  if (face && face.scrollHeight > face.clientHeight + 4) { vScroll = { face, y: e.clientY, top: face.scrollTop }; return; }
-  dragStartX = e.clientX; dragMoved = false; dragDir = 0; dragProgress = 0; justDragged = false;
-  book.setPointerCapture(e.pointerId);
+  scrollFace = (face && face.scrollHeight > face.clientHeight + 4) ? face : null;
+  scrollTop0 = scrollFace ? scrollFace.scrollTop : 0;
 });
 book.addEventListener('pointermove', e => {
-  if (vScroll) { vScroll.face.scrollTop = vScroll.top + (vScroll.y - e.clientY); return; }
   if (dragStartX === null) return;
-  const dx = e.clientX - dragStartX;
-  if (!dragMoved && Math.abs(dx) < 8) return;
-  dragMoved = true;
+  const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+  if (!dragMode) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    // حركة عمودية على صفحة طويلة = تمرير، وأفقية = تقليب
+    dragMode = (scrollFace && Math.abs(dy) > Math.abs(dx)) ? 'scroll' : 'flip';
+    if (dragMode === 'flip') book.setPointerCapture(e.pointerId);
+    dragMoved = true;
+  }
+  if (dragMode === 'scroll') { scrollFace.scrollTop = scrollTop0 - dy; return; }
   if (!dragDir) dragDir = dx < 0 ? 1 : -1;   // 1 = التالي، -1 = السابق
   const W = book.getBoundingClientRect().width / 2;
   const prog = Math.min(Math.abs(dx) / W, 1);
@@ -475,20 +481,22 @@ book.addEventListener('pointermove', e => {
   if (dragDir === -1 && n > 0) setSheetAngle(sheets[n - 1], -180 + 180 * prog);
 });
 function endDrag() {
-  vScroll = null;
   if (dragStartX === null) return;
   const moved = dragMoved;
   dragStartX = null;
   if (moved) {
     justDragged = true;
-    if (dragDir === 1 && dragProgress > 0.35 && n < sheets.length) n++;
-    if (dragDir === -1 && dragProgress > 0.35 && n > 0) n--;
+    if (dragMode === 'flip') {
+      if (dragDir === 1 && dragProgress > 0.35 && n < sheets.length) n++;
+      if (dragDir === -1 && dragProgress > 0.35 && n > 0) n--;
+    }
   }
   sheets.forEach(clearSheetStyle);
-  dragDir = 0; dragProgress = 0;
+  dragDir = 0; dragProgress = 0; dragMode = null; scrollFace = null;
   render();
 }
 book.addEventListener('pointerup', endDrag);
+book.addEventListener('pointercancel', endDrag);
 book.addEventListener('pointercancel', endDrag);
 
 book.addEventListener('click', e => {
