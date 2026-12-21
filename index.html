@@ -59,6 +59,45 @@ html.lang-en .ar{display:none}
 .lang-btn{background:transparent;color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer}
 .lang-btn:hover{background:var(--gold);color:var(--green-d)}
 @media (max-width:700px){.book{height:460px}.three,.food{height:300px}.face{padding:14px}}
+
+/* ===== الطلب والسلة ===== */
+body{padding-bottom:86px}
+.order-slot{margin-top:16px;padding:14px 16px;border:1px solid var(--gold);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price-line{font-weight:800;color:#7a5a10;font-size:16px}
+.qty{display:inline-flex;align-items:center;gap:14px;direction:ltr}
+.qbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:var(--green);color:var(--gold-l);font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0}
+.qbtn:hover{background:var(--gold);color:var(--green-d)}
+.qnum{min-width:28px;text-align:center;font-weight:800;font-size:18px;color:var(--green)}
+.order-bar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--green-d);border-top:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px}
+.cart-count{color:var(--gold-l);font-weight:700}
+.cart-count b{display:inline-block;min-width:28px;padding:2px 9px;margin-inline-start:6px;border-radius:999px;background:var(--gold);color:var(--green-d);text-align:center}
+.btn-solid{background:var(--gold);color:var(--green-d);border:1px solid var(--gold);border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
+.btn-solid:hover{background:var(--gold-l)}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(20,42,11,.55);display:none;align-items:center;justify-content:center;padding:14px}
+.modal-bg.open{display:flex}
+.modal{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--cream);border:2px solid var(--gold);border-radius:18px;padding:24px 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);color:var(--ink)}
+.modal h2{margin:0 0 14px}
+.modal-x{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--gold);background:var(--green);color:var(--gold-l);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.modal-x:hover{background:var(--gold);color:var(--green-d)}
+.cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3dbc3}
+.cart-item small{color:var(--muted)}
+.link-del{background:none;border:none;color:#9b2c2c;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:4px}
+.total{display:flex;justify-content:space-between;font-weight:800;color:var(--green);padding:12px 0 4px;font-size:17px}
+.sub-title{color:var(--green);font-size:16px;margin:16px 0 8px}
+.seg{display:flex;gap:10px;margin-bottom:12px}
+.seg-btn{flex:1;border:1px solid var(--gold);border-radius:12px;padding:12px 8px;cursor:pointer;font:inherit;font-weight:700;color:var(--green);background:#fff}
+.seg-btn.on{background:var(--green);color:var(--gold-l)}
+.field{margin-bottom:12px}
+.field .lbl{display:block;font-weight:700;margin-bottom:5px;color:var(--green);font-size:15px}
+.field .req{color:#9b2c2c}
+.field input,.field select{width:100%;padding:11px 12px;border:1px solid #d8cfb0;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:#9b2c2c;font-size:14px;margin:8px 0;line-height:1.8;min-height:0}
+.ok-mark{width:72px;height:72px;border-radius:50%;background:var(--green);color:var(--gold-l);display:flex;align-items:center;justify-content:center;font-size:38px;margin:10px auto 16px}
+.center{text-align:center}
+.send-btn{width:100%;margin-top:6px}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -101,36 +140,228 @@ const COVER_HTML = `<div class="cover-wrap"><img src="data:image/webp;base64,Ukl
     <a class="cover-link wa" href="${WA_HREF}" target="_blank" aria-label="واتساب"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.4.2-.3.1-.3c0-.1 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.9 2.3 1 2.5c.1.2 1.7 2.6 4.2 3.6 2.5 1 2.5.7 2.9.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.2-.2-.4-.3z"/></svg></a>
     <a class="cover-link ig" href="${IG_HREF}" target="_blank" aria-label="انستغرام"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></a>
   </div></div>`;
+// ===== المنتجات والطلب =====
+// mafrazat: true = مفرزنات (تنطلب للتوصيل للبيت). عدّل القيم هنا.
 const PRODUCTS = [
+  { id: 'hotchoc', name: 'هوت شوكلت بالشعير',        en: 'Hot chocolate with barley',   price: '', mafrazat: false },
+  { id: 'talbina', name: 'تلبينة بالشعير والمكسرات', en: 'Barley talbina with nuts',    price: 13, mafrazat: false },
+  { id: 'karak',   name: 'كرك',                      en: 'Karak',                       price: '', mafrazat: false },
+  { id: 'lemon',   name: 'شاي بالليمون',             en: 'Lemon tea',                   price: '', mafrazat: false },
+  { id: 'burger',  name: 'منقوشة البرجر',            en: 'Burger manakish',             price: '', mafrazat: false },
+  { id: 'gurs',    name: 'قرص عقيلي',                en: 'Gurs Aqeeli',                 price: '', mafrazat: false },
+  { id: 'date',    name: 'كيكة التمر',               en: 'Date cake',                   price: '', mafrazat: false },
+  { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: '', mafrazat: false },
+  { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: '', mafrazat: false },
+  { id: 'jar',     name: 'تلبينة ركاز في علبة',      en: 'REKAZ talbina jar',           price: '', mafrazat: false },
 ];
+const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
+const cart = {};          // { productId: qty }
+let orderType = null;     // 'car' | 'home' | null
+const vals = {};          // قيم الحقول (تبقى عند إعادة الرسم)
 
-function itemHTML(p) {
-  const wa = CONTACT.whatsapp
-    ? `<div style="margin-top:8px"><a class="btn" target="_blank" href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('أبغى أطلب: ' + p.name)}">اطلب عبر واتساب</a></div>` : '';
-  return `<div class="row"><img src="${p.img}" alt="${p.name}"><div>
-    <h3>${p.name}</h3><p>${p.desc}</p>
-    <span class="price">${p.price ? p.price + ' د.إ' : 'السعر قريباً'}</span>${wa}
-  </div></div>`;
+const slot = id => `<div class="order-slot" data-pid="${id}"></div>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function fillSlots() {
+  document.querySelectorAll('.order-slot').forEach(el => {
+    const p = PID[el.dataset.pid];
+    el.innerHTML = `
+      <div class="price-line">${p.price !== '' ? p.price + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</div>
+      <div class="qty">
+        <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
+        <span class="qnum" data-qnum="${p.id}">0</span>
+        <button class="qbtn" type="button" data-act="plus" data-pid="${p.id}" aria-label="زيادة">+</button>
+      </div>`;
+  });
 }
-function catPage(c) {
-  const items = PRODUCTS.filter(p => p.cat === c);
-  return `<h2>${c}</h2>` + (items.length ? items.map(itemHTML).join('') : '<p class="empty">قريباً</p>');
+function setQty(id, n) {
+  if (n <= 0) delete cart[id]; else cart[id] = n;
+  document.querySelectorAll(`[data-qnum="${id}"]`).forEach(el => el.textContent = cart[id] || 0);
+  updateBar();
 }
+function cartLines() { return Object.entries(cart).map(([id, n]) => ({ p: PID[id], n })); }
+function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+function cartTotal() {
+  let sum = 0, complete = true;
+  cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
+  return { sum, complete };
+}
+function updateBar() { document.getElementById('cartCount').textContent = cartCount(); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+const orderOpen = () => document.getElementById('orderModal').classList.contains('open');
+
+function readVals() {
+  document.querySelectorAll('#orderBody [data-f]').forEach(el => vals[el.dataset.f] = el.value);
+}
+function field(key, label, o = {}) {
+  return `<div class="field"><label class="lbl" for="f-${key}">${label}${o.req ? ' <span class="req">*</span>' : ''}</label>
+    <input id="f-${key}" data-f="${key}" type="${o.type || 'text'}" value="${esc(vals[key])}" placeholder="${esc(o.ph || '')}" autocomplete="off"></div>`;
+}
+
+function renderOrder() {
+  readVals();
+  const body = document.getElementById('orderBody');
+  const lines = cartLines();
+  if (!lines.length) {
+    body.innerHTML = `<h2>${L('سلتك', 'Your cart')}</h2>
+      <p class="empty">${L('السلة فاضية. اختر منتجات من المنيو.', 'Your cart is empty. Choose items from the menu.')}</p>`;
+    return;
+  }
+  const t = cartTotal();
+  const notMaf = lines.filter(({ p }) => !p.mafrazat).map(({ p }) => p);
+
+  let h = `<h2>${L('سلتك', 'Your cart')}</h2>`;
+  lines.forEach(({ p, n }) => {
+    h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b> × ${n}
+      <br><small>${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
+      <button class="link-del" type="button" data-remove="${p.id}">${L('حذف', 'Remove')}</button></div>`;
+  });
+  h += `<div class="total"><span>${L('الإجمالي', 'Total')}</span>
+      <span>${t.complete ? t.sum + ' د.إ' : L('يتحدد لاحقاً', 'To be confirmed')}</span></div>`;
+
+  h += `<div class="sub-title">${L('نوع الاستلام', 'Pickup type')}</div>
+    <div class="seg">
+      <button type="button" class="seg-btn${orderType === 'car' ? ' on' : ''}" data-type="car">${L('في السيارة', 'In my car')}</button>
+      <button type="button" class="seg-btn${orderType === 'home' ? ' on' : ''}" data-type="home">${L('في المنزل', 'Home delivery')}</button>
+    </div>`;
+
+  if (orderType === 'home' && notMaf.length) {
+    h += `<div class="err">${L('التوصيل للبيت للمفرزنات فقط. احذف هذي المنتجات أو اختر "في السيارة":', 'Home delivery is for mafrazat only. Remove these items or choose "In my car":')}
+      ${notMaf.map(p => L(p.name, p.en)).join('، ')}</div>`;
+  }
+
+  if (orderType === 'car') {
+    h += field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
+       + field('car', L('رقم السيارة', 'Car plate number'), { req: true, ph: 'مثال: A 12345' })
+       + field('name', L('الاسم (اختياري)', 'Name (optional)'));
+  } else if (orderType === 'home') {
+    h += field('name', L('الاسم', 'Name'), { req: true })
+       + field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
+       + `<div class="grid2">${field('street', L('رقم الشارع', 'Street number'), { req: true })}${field('house', L('رقم البيت', 'House number'), { req: true })}</div>`
+       + field('area', L('المنطقة', 'Area'), { req: true, ph: 'مثال: المزهر 3' })
+       + `<div class="field"><label class="lbl" for="f-emirate">${L('الإمارة', 'Emirate')} <span class="req">*</span></label>
+          <select id="f-emirate" data-f="emirate">
+            <option value="">${L('اختر الإمارة', 'Choose emirate')}</option>
+            ${CITIES.map(c => `<option value="${c}"${vals.emirate === c ? ' selected' : ''}>${c}</option>`).join('')}
+          </select></div>`;
+  } else {
+    h += `<p class="note">${L('اختر نوع الاستلام لإكمال الطلب.', 'Choose a pickup type to continue.')}</p>`;
+  }
+
+  h += `<div class="err" id="oErr" role="alert"></div>
+    <button class="btn-solid send-btn" id="oSend" type="button">${L('إرسال الطلب', 'Send order')}</button>`;
+  body.innerHTML = h;
+}
+
+function normPhone(s) {
+  let d = String(s || '').replace(/[\s\-+()]/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  return d;
+}
+function phoneOk(s) { const d = normPhone(s); return /^05\d{8}$/.test(d) || /^9715\d{8}$/.test(d); }
+function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971' + d.slice(1) : d; }
+
+function validate() {
+  if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
+  if (!orderType) return 'اختر نوع الاستلام.';
+  if (orderType === 'home') {
+    const notMaf = cartLines().filter(({ p }) => !p.mafrazat);
+    if (notMaf.length) return 'التوصيل للبيت للمفرزنات فقط. احذف المنتجات الأخرى أو اختر "في السيارة".';
+    if (!vals.name?.trim()) return 'اكتب الاسم.';
+    if (!phoneOk(vals.phone)) return 'رقم الجوال غير صحيح، مثال: 0501234567';
+    if (!vals.street?.trim()) return 'اكتب رقم الشارع.';
+    if (!vals.house?.trim()) return 'اكتب رقم البيت.';
+    if (!vals.area?.trim()) return 'اكتب المنطقة.';
+    if (!CITIES.includes(vals.emirate)) return 'اختر الإمارة.';
+  } else {
+    if (!phoneOk(vals.phone)) return 'رقم الجوال غير صحيح، مثال: 0501234567';
+    if (!vals.car?.trim()) return 'اكتب رقم السيارة.';
+  }
+  return null;
+}
+
+function buildMessage() {
+  const t = cartTotal();
+  const items = cartLines().map(({ p, n }) => `- ${p.name} × ${n}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
+  const out = [
+    'طلب جديد من ركاز',
+    `نوع الاستلام: ${orderType === 'car' ? 'في السيارة' : 'توصيل للمنزل'}`,
+    '',
+    'الطلب:',
+    items,
+    `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
+    '',
+    `الجوال: ${intlPhone(vals.phone)}`,
+  ];
+  if (orderType === 'car') {
+    out.push(`رقم السيارة: ${vals.car.trim()}`);
+    if (vals.name?.trim()) out.push(`الاسم: ${vals.name.trim()}`);
+  } else {
+    out.push(`الاسم: ${vals.name.trim()}`);
+    out.push(`الإمارة: ${vals.emirate}`);
+    out.push(`المنطقة: ${vals.area.trim()}`);
+    out.push(`رقم الشارع: ${vals.street.trim()}`);
+    out.push(`رقم البيت: ${vals.house.trim()}`);
+  }
+  return out.join('\n');
+}
+
+function submitOrder() {
+  readVals();
+  const err = validate();
+  const box = document.getElementById('oErr');
+  if (err) { box.textContent = err; return; }
+  window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(buildMessage())}`, '_blank');
+  Object.keys(cart).forEach(k => delete cart[k]);
+  document.querySelectorAll('[data-qnum]').forEach(el => el.textContent = '0');
+  Object.keys(vals).forEach(k => delete vals[k]);
+  orderType = null;
+  updateBar();
+  closeModal('orderModal');
+  openModal('okModal');
+}
+
+document.addEventListener('click', e => {
+  const modalBg = e.target.classList && e.target.classList.contains('modal-bg') ? e.target : null;
+  if (modalBg) { closeModal(modalBg.id); return; }
+  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],#oSend,#orderBtn');
+  if (!t) return;
+  if (t.dataset.act) {
+    const id = t.dataset.pid;
+    setQty(id, (cart[id] || 0) + (t.dataset.act === 'plus' ? 1 : -1));
+  } else if (t.dataset.close) {
+    closeModal(t.dataset.close);
+  } else if (t.dataset.type) {
+    readVals(); orderType = t.dataset.type; renderOrder();
+  } else if (t.dataset.remove) {
+    setQty(t.dataset.remove, 0); renderOrder();
+  } else if (t.id === 'orderBtn') {
+    renderOrder(); openModal('orderModal');
+  } else if (t.id === 'oSend') {
+    submitOrder();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal('orderModal'); closeModal('okModal'); }
+});
 
 // صفحات الكتاب: كل ورقة لها وجه أمامي وخلفي
 const PAGES = [
   COVER_HTML,
   '<div class="social-page"></div>',
-  `<h2>${L('هوت شوكلت', 'Hot Chocolate')}</h2><div id="cup3d" class="three"></div><p class="hint">${L('هوت شوكلت بالشعير', 'Hot chocolate with barley')}</p>`,
-  `<h2>${L('تلبينة', 'Talbina')}</h2><div id="talbina3d" class="three"></div><p class="hint">${L('تلبينة بالشعير والمكسرات', 'Barley talbina with nuts')}</p>`,
-  `<h2>${L('كرك', 'Karak')}</h2><div id="karak3d" class="three"></div><p class="hint">${L('شاي مع حليب', 'Tea with milk')}</p>`,
-  `<h2>${L('شاي بالليمون', 'Lemon Tea')}</h2><div id="lemon3d" class="three"></div><p class="hint">${L('شاي مع ليمون', 'Tea with lemon')}</p>`,
-  `<h2>${L('منقوشة البرجر', 'Burger Manakish')}</h2><div id="burger3d" class="three"></div><p class="desc">${L('عجينة منقوشة مخبوزة ومحمّرة، محشوة بقطعة لحم برجر مشوية، وجبنة شيدر ذايبة، وشرائح طماط، وخس طازج.', 'Golden baked manakish dough, filled with a grilled beef burger patty, melted cheddar cheese, tomato slices and fresh lettuce.')}</p>`,
-  `<h2>${L('قرص عقيلي', 'Gurs Aqeeli')}</h2><div id="gurs3d" class="three"></div><p class="desc">${L('قرص عقيلي إماراتي طري بالزعفران، ثلاث طبقات مغطاة بصوص الزعفران الذايب، ومزيّن بخيوط زعفران وبتلات ورد.', 'Soft Emirati saffron Gurs Aqeeli, three layers topped with melted saffron sauce and garnished with saffron threads and rose petals.')}</p>`,
-  `<h2>${L('كيكة التمر', 'Date Cake')}</h2><div id="datecake3d" class="three"></div><p class="desc">${L('كيكة تمر طرية بقطع التمر، مغطاة بصوص الكراميل السايل ومزيّنة بقطع الجوز.', 'Soft date cake with date pieces, topped with flowing caramel sauce and walnut pieces.')}</p>`,
-  `<h2>${L('بانكيك بالتلبينة', 'Talbina Pancakes')}</h2><div id="pancake3d" class="three"></div><p class="desc">${L('بانكيك طري بالتلبينة، ثلاث حبات ذهبية مغطاة بصوص التلبينة السايل، ومزيّنة بخيوط الزعفران.', 'Soft talbina pancakes, a stack of three golden pancakes topped with flowing talbina sauce and garnished with saffron threads.')}</p>`,
-  `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>`,
-  `<h2>${L('تلبينة', 'Talbina')}</h2><div id="jar3d" class="three"></div><p class="desc">${L('تلبينة ركاز من الشعير المطحون، في علبة محكمة الإغلاق.', 'REKAZ talbina from ground barley, in a sealed jar.')}</p>`,
+  `<h2>${L('هوت شوكلت', 'Hot Chocolate')}</h2><div id="cup3d" class="three"></div><p class="hint">${L('هوت شوكلت بالشعير', 'Hot chocolate with barley')}</p>${slot('hotchoc')}`,
+  `<h2>${L('تلبينة', 'Talbina')}</h2><div id="talbina3d" class="three"></div><p class="hint">${L('تلبينة بالشعير والمكسرات', 'Barley talbina with nuts')}</p>${slot('talbina')}`,
+  `<h2>${L('كرك', 'Karak')}</h2><div id="karak3d" class="three"></div><p class="hint">${L('شاي مع حليب', 'Tea with milk')}</p>${slot('karak')}`,
+  `<h2>${L('شاي بالليمون', 'Lemon Tea')}</h2><div id="lemon3d" class="three"></div><p class="hint">${L('شاي مع ليمون', 'Tea with lemon')}</p>${slot('lemon')}`,
+  `<h2>${L('منقوشة البرجر', 'Burger Manakish')}</h2><div id="burger3d" class="three"></div><p class="desc">${L('عجينة منقوشة مخبوزة ومحمّرة، محشوة بقطعة لحم برجر مشوية، وجبنة شيدر ذايبة، وشرائح طماط، وخس طازج.', 'Golden baked manakish dough, filled with a grilled beef burger patty, melted cheddar cheese, tomato slices and fresh lettuce.')}</p>${slot('burger')}`,
+  `<h2>${L('قرص عقيلي', 'Gurs Aqeeli')}</h2><div id="gurs3d" class="three"></div><p class="desc">${L('قرص عقيلي إماراتي طري بالزعفران، ثلاث طبقات مغطاة بصوص الزعفران الذايب، ومزيّن بخيوط زعفران وبتلات ورد.', 'Soft Emirati saffron Gurs Aqeeli, three layers topped with melted saffron sauce and garnished with saffron threads and rose petals.')}</p>${slot('gurs')}`,
+  `<h2>${L('كيكة التمر', 'Date Cake')}</h2><div id="datecake3d" class="three"></div><p class="desc">${L('كيكة تمر طرية بقطع التمر، مغطاة بصوص الكراميل السايل ومزيّنة بقطع الجوز.', 'Soft date cake with date pieces, topped with flowing caramel sauce and walnut pieces.')}</p>${slot('date')}`,
+  `<h2>${L('بانكيك بالتلبينة', 'Talbina Pancakes')}</h2><div id="pancake3d" class="three"></div><p class="desc">${L('بانكيك طري بالتلبينة، ثلاث حبات ذهبية مغطاة بصوص التلبينة السايل، ومزيّنة بخيوط الزعفران.', 'Soft talbina pancakes, a stack of three golden pancakes topped with flowing talbina sauce and garnished with saffron threads.')}</p>${slot('pancake')}`,
+  `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>${slot('cookie')}`,
+  `<h2>${L('تلبينة', 'Talbina')}</h2><div id="jar3d" class="three"></div><p class="desc">${L('تلبينة ركاز من الشعير المطحون، في علبة محكمة الإغلاق.', 'REKAZ talbina from ground barley, in a sealed jar.')}</p>${slot('jar')}`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
@@ -227,6 +458,7 @@ book.addEventListener('wheel', e => {
   e.deltaX > 0 ? next() : prev();
 }, { passive: false });
 document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || orderOpen() || document.getElementById('okModal').classList.contains('open')) return;
   if (e.key === 'ArrowLeft') next();
   if (e.key === 'ArrowRight') prev();
 });
@@ -241,6 +473,7 @@ langBtn.onclick = () => {
   document.documentElement.lang = en ? 'en' : 'ar';
   langBtn.textContent = en ? 'عربي' : 'English';
 };
+fillSlots();
 render();
 </script>
 
@@ -3938,5 +4171,23 @@ three/build/three.module.js:
 */
 
 </script>
+<div class="order-bar">
+  <div class="cart-count"><span class="ar">السلة</span><span class="en">Cart</span>: <b id="cartCount">0</b></div>
+  <button class="btn-solid" id="orderBtn" type="button"><span class="ar">اطلب الحين</span><span class="en">Order now</span></button>
+</div>
+<div class="modal-bg" id="orderModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close="orderModal" type="button" aria-label="إغلاق">×</button>
+    <div id="orderBody"></div>
+  </div>
+</div>
+<div class="modal-bg" id="okModal">
+  <div class="modal center" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close="okModal" type="button" aria-label="إغلاق">×</button>
+    <div class="ok-mark">✓</div>
+    <h2><span class="ar">تم إرسال طلبك</span><span class="en">Your order was sent</span></h2>
+    <p><span class="ar">استلمنا طلبك، وبنتواصل معك قريباً.</span><span class="en">We received your order and will contact you shortly.</span></p>
+  </div>
+</div>
 </body>
 </html>
