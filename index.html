@@ -103,6 +103,10 @@ body{padding-bottom:86px}
 .qty{gap:8px}
 .qbtn{width:36px;height:36px;font-size:20px}
 .ctrl{margin-top:10px}
+.scroll-hint{position:sticky;bottom:0;display:flex;justify-content:center;padding:14px 0 2px;margin-top:8px;background:linear-gradient(rgba(255,253,246,0),#fffdf6 55%)}
+.scroll-hint button{background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 16px;font:inherit;font-size:14px;cursor:pointer}
+.scroll-hint button:hover{background:var(--gold);color:var(--green-d)}
+.scroll-hint.hide{display:none}
 </style>
 </head>
 <body>
@@ -166,6 +170,23 @@ const slot = id => `<div class="order-slot" data-pid="${id}"></div>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CART_KEY = 'rekaz-cart';
+// زر "انزل" يظهر فقط في الصفحات الطويلة، ويختفي عند الوصول للأسفل
+function addScrollHints() {
+  document.querySelectorAll('.face').forEach(f => {
+    if (f.classList.contains('cover') || f.querySelector('.scroll-hint')) return;
+    if (f.scrollHeight <= f.clientHeight + 4) return;
+    const d = document.createElement('div');
+    d.className = 'scroll-hint';
+    d.innerHTML = `<button type="button" aria-label="انزل">${L('انزل ↓', 'Scroll ↓')}</button>`;
+    d.querySelector('button').addEventListener('click', () => f.scrollBy({ top: f.clientHeight * 0.8, behavior: 'smooth' }));
+    f.appendChild(d);
+    const check = () => d.classList.toggle('hide', f.scrollTop + f.clientHeight >= f.scrollHeight - 4);
+    f.addEventListener('scroll', check, { passive: true });
+    check();
+  });
+}
+window.addEventListener('resize', () => { addScrollHints(); });
+
 function loadCart() {
   try {
     const d = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
@@ -424,7 +445,7 @@ let dragStartX = null, dragMoved = false, dragDir = 0, dragProgress = 0, justDra
 function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; }
 function clearSheetStyle(el) { el.style.transition = ''; el.style.transform = ''; }
 book.addEventListener('pointerdown', e => {
-  if (e.target.closest('canvas, a, button, input, select, textarea')) return;
+  if (e.target.closest('a, button, input, select, textarea')) return;   // السحب يبدأ حتى فوق الرسم ثلاثي الأبعاد
   // صفحة قابلة للتمرير عمودياً: لا نلتقط اللمس حتى يقدر الزبون ينزل بإصبعه
   const face = e.target.closest('.face');
   if (face && face.scrollHeight > face.clientHeight + 4) return;
@@ -461,7 +482,7 @@ book.addEventListener('pointercancel', endDrag);
 
 book.addEventListener('click', e => {
   if (justDragged) return;
-  if (e.target.closest('canvas, a, button')) return;
+  if (e.target.closest('a, button, input, select, textarea')) return;
   const r = book.getBoundingClientRect();
   (e.clientX < r.left + r.width / 2) ? prev() : next();
 });
@@ -494,7 +515,7 @@ langBtn.onclick = () => {
 loadCart();
 fillSlots();
 render();
-window.addEventListener('load', updateBar);
+window.addEventListener('load', () => { updateBar(); addScrollHints(); });
 </script>
 
 <script>
