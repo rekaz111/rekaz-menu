@@ -81,6 +81,8 @@ body{padding-bottom:86px}
 .modal-x:hover{background:var(--gold);color:var(--green-d)}
 .cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3dbc3}
 .cart-item small{color:var(--muted)}
+.cart-ctrl{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cart-ctrl .qbtn{width:34px;height:34px;font-size:20px}
 .link-del{background:none;border:none;color:#9b2c2c;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:4px}
 .total{display:flex;justify-content:space-between;font-weight:800;color:var(--green);padding:12px 0 4px;font-size:17px}
 .sub-title{color:var(--green);font-size:16px;margin:16px 0 8px}
@@ -254,9 +256,16 @@ function renderOrder() {
 
   let h = `<h2>${L('سلتك', 'Your cart')}</h2>`;
   lines.forEach(({ p, n }) => {
-    h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b> × ${n}
+    h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b>
       <br><small>${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
-      <button class="link-del" type="button" data-remove="${p.id}">${L('حذف', 'Remove')}</button></div>`;
+      <div class="cart-ctrl">
+        <div class="qty">
+          <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
+          <span class="qnum" data-qnum="${p.id}">${n}</span>
+          <button class="qbtn" type="button" data-act="plus" data-pid="${p.id}" aria-label="زيادة">+</button>
+        </div>
+        <button class="link-del" type="button" data-remove="${p.id}">${L('حذف', 'Remove')}</button>
+      </div></div>`;
   });
   h += `<div class="total"><span>${L('الإجمالي', 'Total')}</span>
       <span>${t.complete ? t.sum + ' د.إ' : L('يتحدد لاحقاً', 'To be confirmed')}</span></div>`;
@@ -326,7 +335,7 @@ function buildMessage() {
   const items = cartLines().map(({ p, n }) => `- ${p.name} × ${n}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
   const out = [
     'طلب جديد من ركاز',
-    `نوع الاستلام: ${orderType === 'car' ? 'في السيارة' : 'توصيل للمنزل'}`,
+    orderType === 'car' ? '🚗 نوع الاستلام: في السيارة' : '🏠 نوع الاستلام: توصيل للمنزل',
     '',
     'الطلب:',
     items,
@@ -370,6 +379,7 @@ document.addEventListener('click', e => {
   if (t.dataset.act) {
     const id = t.dataset.pid;
     setQty(id, (cart[id] || 0) + (t.dataset.act === 'plus' ? 1 : -1));
+    if (orderOpen()) renderOrder();
   } else if (t.dataset.close) {
     closeModal(t.dataset.close);
   } else if (t.dataset.type) {
