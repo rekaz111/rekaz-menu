@@ -144,7 +144,7 @@ const COVER_HTML = `<div class="cover-wrap"><img src="data:image/webp;base64,Ukl
 // mafrazat: true = مفرزنات (تنطلب للتوصيل للبيت). عدّل القيم هنا.
 const PRODUCTS = [
   { id: 'hotchoc', name: 'هوت شوكلت بالشعير',        en: 'Hot chocolate with barley',   price: '', mafrazat: false },
-  { id: 'talbina', name: 'تلبينة بالشعير والمكسرات', en: 'Barley talbina with nuts',    price: 13, mafrazat: false },
+  { id: 'talbina', name: 'تلبينة بالشعير والمكسرات', en: 'Barley talbina with nuts',    price: '', mafrazat: false },
   { id: 'karak',   name: 'كرك',                      en: 'Karak',                       price: '', mafrazat: false },
   { id: 'lemon',   name: 'شاي بالليمون',             en: 'Lemon tea',                   price: '', mafrazat: false },
   { id: 'burger',  name: 'منقوشة البرجر',            en: 'Burger manakish',             price: '', mafrazat: false },
@@ -152,7 +152,7 @@ const PRODUCTS = [
   { id: 'date',    name: 'كيكة التمر',               en: 'Date cake',                   price: '', mafrazat: false },
   { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: '', mafrazat: false },
   { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: '', mafrazat: false },
-  { id: 'jar',     name: 'تلبينة ركاز في علبة',      en: 'REKAZ talbina jar',           price: '', mafrazat: false },
+  { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: false },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
