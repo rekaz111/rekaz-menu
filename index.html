@@ -191,7 +191,7 @@ const BOX_TYPES = ['kib_meat', 'kib_chk', 'kib_chz', 'smb_spn', 'smb_chz', 'smb_
 // مفتاح السلة: المنتج العادي باسمه، والعلبة باختياراتها مثل box:fg_chz,kib_meat
 // كل حركة + أو − تضيف أو تنقص حبة واحدة
 function stepOf(id) { return 1; }
-// مجموع حبات المفرزنات (الكبة والسمبوسك والأصابع) خارج العلبة لازم يكون 20 أو مضاعفاتها
+// مجموع حبات المفرزنات (الكبة والسمبوسك والأصابع) خارج العلبة لازم يكون 20 بالضبط
 function savouryCount() { return cartLines().filter(({ p }) => BOX_TYPES.includes(p.id)).reduce((a, { n }) => a + n, 0); }
 function productOf(k) {
   if (k.startsWith('box:')) {
@@ -332,7 +332,7 @@ function renderOrder() {
       </div></div>`;
   });
   const sv = savouryCount();
-  if (sv) h += `<p class="note">${L('مجموع الكبة والسمبوسك والأصابع', 'Total kibbeh, sambousek and fingers')}: ${sv} ${sv % 20 ? L('(لازم 20 أو مضاعفاتها)', '(must be 20 or a multiple)') : '✓'}</p>`;
+  if (sv) h += `<p class="note">${L('مجموع الكبة والسمبوسك والأصابع', 'Total kibbeh, sambousek and fingers')}: ${sv} ${sv !== 20 ? L('(لازم 20 بالضبط)', '(must be exactly 20)') : '✓'}</p>`;
   h += `<div class="total"><span>${L('الإجمالي', 'Total')}</span>
       <span>${t.complete ? t.sum + ' د.إ' : L('يتحدد لاحقاً', 'To be confirmed')}</span></div>`;
 
@@ -382,7 +382,7 @@ function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971
 
 function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
-  if (savouryCount() % 20 !== 0) return `مجموع الكبة والسمبوسك والأصابع لازم يكون 20 حبة أو مضاعفاتها. الحالي: ${savouryCount()}`;
+  if (savouryCount() && savouryCount() !== 20) return `الكبة والسمبوسك والأصابع لازم يكون المجموع 20 قطعة بالضبط. الحالي: ${savouryCount()}`;
   if (!orderType) return 'اختر نوع الاستلام.';
   const notMafAll = cartLines().filter(({ p }) => !p.mafrazat);
   if (vals.gift && notMafAll.length) return 'علبة الإهداء للمفرزنات فقط. احذف المنتجات الأخرى.';
