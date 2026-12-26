@@ -355,7 +355,7 @@ function renderBoxBuilder(kind) {
   const tabs = bags.map((b, i) => `<button class="bag-btn${bagTotal(b) === 20 ? ' done' : ''}${i === cur ? ' on' : ''}" type="button" data-kind="${kind}" data-pick-bag="${i}" aria-label="${i + 1}">${i + 1}</button>`).join('');
   let hint = '';
   if (boxAdded[kind]) hint = L('تمت إضافة علبة للسلة ✓ تقدر تبدأ علبة ثانية الحين.', 'A box was added to your cart ✓ You can start another box now.');
-  else if (!ok) hint = L('أضف المفرزنات لين يصير مجموع الكيس الواحد 20. تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'Add the mafrazat until one bag totals 20. You can pick any bag number above to change it.');
+  else if (!ok) hint = L('أضف المفرزنات لين يصير مجموع الكيس الواحد 20 حبة. تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'Add the mafrazat until one bag totals 20 pieces. You can pick any bag number above to change it.');
   else hint = L('الكيس مكتمل ✓ تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'This bag is complete ✓ You can pick any bag number above to change it.');
   el.innerHTML = `
     <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
