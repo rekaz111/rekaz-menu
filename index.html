@@ -146,6 +146,10 @@ body{padding-bottom:86px}
 .order-slot .qbtn{width:30px;height:30px;font-size:18px}
 .qnum-in{width:44px}
 @media (max-width:380px){.order-slot .qbtn{width:28px;height:28px;font-size:16px}.qnum-in{width:40px}.order-slot .qty{gap:4px}}
+.fill-panel{border:1px solid var(--gold);border-radius:12px;padding:10px;margin:8px 0;background:#fffdf6}
+.fill-types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fill-type{background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.fill-type:hover{background:var(--gold);color:var(--green-d)}
 </style>
 </head>
 <body>
@@ -235,6 +239,8 @@ const newBags = () => Array.from({ length: BAGS_PER_BOX }, () => ({}));
 const boxBags = { box: newBags(), rbox: newBags() };   // الأكياس العشرة لكل علبة (كل كيس يكمل 20)
 const boxCur = { box: 0, rbox: 0 };                    // الكيس الحالي اللي يتعدل
 const boxAdded = { box: false, rbox: false };
+const boxFill = { box: false, rbox: false };   // لوحة تعبئة الكيس بنوع واحد (ضغطتين على رقم الكيس)
+let boxLastTap = { kind: '', i: -1, t: 0 };
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
 let orderType = null;     // 'car' | 'home' | null
@@ -354,6 +360,10 @@ function renderBoxBuilder(kind) {
   el.innerHTML = `
     <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
     <div class="bag-tabs">${tabs}</div>
+    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة).', 'Double-tap a bag number to fill it with one type (20 pieces).')}</p>
+    ${boxFill[kind] ? `<div class="fill-panel"><p class="note">${L('اختر النوع اللي تبيه في هذا الكيس (20 حبة):', 'Choose the type for this bag (20 pieces):')}</p>
+      <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
+      <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
     ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
     <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
       <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
@@ -525,7 +535,7 @@ function submitOrder() {
 document.addEventListener('click', e => {
   const modalBg = e.target.classList && e.target.classList.contains('modal-bg') ? e.target : null;
   if (modalBg) { closeModal(modalBg.id); return; }
-  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],[data-pick-bag],#oSend,#orderBtn');
+  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],[data-pick-bag],[data-fill-type],[data-fill-cancel],#oSend,#orderBtn');
   if (!t) return;
   if (t.dataset.act) {
     const id = t.dataset.pid;
@@ -536,9 +546,26 @@ document.addEventListener('click', e => {
     closeModal(t.dataset.close);
   } else if (t.dataset.type) {
     readVals(); orderType = t.dataset.type; renderOrder();
-  } else if (t.dataset.pickBag !== undefined) {
-    boxCur[t.dataset.kind] = Number(t.dataset.pickBag);
+  } else if (t.dataset.fillType !== undefined) {
+    const kind = t.dataset.kind;
+    boxBags[kind][boxCur[kind]] = { [t.dataset.fillType]: 20 };
+    boxFill[kind] = false;
+    boxAdded[kind] = false;
+    bagChanged(kind);
+  } else if (t.dataset.fillCancel !== undefined) {
+    boxFill[t.dataset.kind] = false;
     renderBoxBuilder(t.dataset.kind);
+  } else if (t.dataset.pickBag !== undefined) {
+    const kind = t.dataset.kind, i = Number(t.dataset.pickBag), now = Date.now();
+    boxCur[kind] = i;
+    if (boxLastTap.kind === kind && boxLastTap.i === i && now - boxLastTap.t < 600) {
+      boxFill[kind] = true;              // ضغطتين على نفس الكيس: تفتح لوحة التعبئة
+      boxLastTap = { kind: '', i: -1, t: 0 };
+    } else {
+      boxFill[kind] = false;
+      boxLastTap = { kind, i, t: now };
+    }
+    renderBoxBuilder(kind);
   } else if (t.dataset.bd) {
     const kind = t.dataset.kind, d = Number(t.dataset.bd), bt = t.dataset.bt;
     const bag = boxBags[kind][boxCur[kind]];
