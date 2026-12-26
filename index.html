@@ -192,7 +192,7 @@ function productOf(k) {
   return PID[k] || null;
 }
 let boxSel = [];   // أنواع العلبة المختارة في صفحة العلبة
-const GIFT_FEE = 20;     // رسوم علبة الإهداء الخضراء
+const GIFT_FEE = 0;      // سعر العلبة نفسه يحدده صندوق العلبة، والإهداء ما يضيف رسوم
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
 let orderType = null;     // 'car' | 'home' | null
@@ -330,7 +330,7 @@ function renderOrder() {
       <button type="button" class="seg-btn${orderType === 'home' ? ' on' : ''}" data-type="home">${L('في المنزل', 'Home delivery')}</button>
     </div>`;
 
-  h += `<label class="gift-row"><input type="checkbox" data-f="gift"${vals.gift ? ' checked' : ''}> ${L('إهداء في علبة رمضان الخضراء (+20 د.إ)', 'Gift in the green REKAZ box (+20 AED)')}</label>`;
+  h += `<label class="gift-row"><input type="checkbox" data-f="gift"${vals.gift ? ' checked' : ''}> ${L('إهداء في علبة رمضان الخضراء', 'Gift in the green REKAZ box')}</label>`;
   if (vals.gift) h += field('giftName', L('اسم الشخص المُهدى له (اختياري)', 'Recipient name (optional)'));
 
   if ((orderType === 'home' || vals.gift) && notMaf.length) {
@@ -400,7 +400,7 @@ function buildMessage() {
     items,
     `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
     '',
-    ...(vals.gift ? ['🎁 إهداء في علبة رمضان الخضراء (+20 د.إ)'] : []),
+    ...(vals.gift ? ['🎁 إهداء في علبة رمضان الخضراء'] : []),
     ...(vals.gift && vals.giftName?.trim() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
     `الجوال: ${intlPhone(vals.phone)}`,
   ];
