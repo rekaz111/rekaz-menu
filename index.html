@@ -109,6 +109,11 @@ body{padding-bottom:86px}
 .scroll-hint button{background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 16px;font:inherit;font-size:14px;cursor:pointer}
 .scroll-hint button:hover{background:var(--gold);color:var(--green-d)}
 .scroll-hint.hide{display:none}
+.pimg{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin:6px 0}
+.pimgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.pimgs img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+.mrow{margin-top:14px}
+.mrow>b{display:block;color:var(--green);font-size:16px}
 </style>
 </head>
 <body>
@@ -163,6 +168,16 @@ const PRODUCTS = [
   { id: 'gurs',    name: 'قرص عقيلي',                en: 'Gurs Aqeeli',                 price: '', mafrazat: false },
   { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: '', mafrazat: false },
   { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: '', mafrazat: false },
+  { id: 'kib_meat', name: 'كبة لحم',               en: 'Meat kibbeh',                 price: '', mafrazat: false },
+  { id: 'kib_chk',  name: 'كبة دجاج',              en: 'Chicken kibbeh',              price: '', mafrazat: false },
+  { id: 'kib_chz',  name: 'كبة جبنة',              en: 'Cheese kibbeh',               price: '', mafrazat: false },
+  { id: 'smb_spn',  name: 'سمبوسك سبانخ',          en: 'Spinach sambousek',           price: '', mafrazat: false },
+  { id: 'smb_chz',  name: 'سمبوسك جبن',            en: 'Cheese sambousek',            price: '', mafrazat: false },
+  { id: 'smb_meat', name: 'سمبوسك لحم',            en: 'Meat sambousek',              price: '', mafrazat: false },
+  { id: 'fg_chz',   name: 'أصابع الجبن',           en: 'Cheese fingers',              price: '', mafrazat: false },
+  { id: 'fg_veg',   name: 'أصابع الخضروات',        en: 'Vegetable fingers',           price: '', mafrazat: false },
+  { id: 'fg_msk',   name: 'أصابع المسخن',          en: 'Musakhan fingers',            price: '', mafrazat: false },
+  { id: 'box',      name: 'علبة رمضان',            en: 'Ramadan box',                 price: '', mafrazat: false },
   { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: true },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
@@ -172,6 +187,7 @@ let orderType = null;     // 'car' | 'home' | null
 const vals = {};          // قيم الحقول (تبقى عند إعادة الرسم)
 
 const slot = id => `<div class="order-slot" data-pid="${id}"></div>`;
+const menuRow = (pid, ar, en) => `<div class="mrow"><b>${L(ar, en)}</b>${slot(pid)}</div>`;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CART_KEY = 'rekaz-cart';
@@ -423,6 +439,10 @@ const PAGES = [
   `<h2>${L('بانكيك بالتلبينة', 'Talbina Pancakes')}</h2><div id="pancake3d" class="three"></div><p class="desc">${L('بانكيك طري بالتلبينة، ثلاث حبات ذهبية مغطاة بصوص التلبينة السايل، ومزيّنة بخيوط الزعفران.', 'Soft talbina pancakes, a stack of three golden pancakes topped with flowing talbina sauce and garnished with saffron threads.')}</p>${slot('pancake')}`,
   `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>${slot('cookie')}`,
   `<h2>${L('تلبينة', 'Talbina')}</h2><div id="jar3d" class="three"></div><p class="desc">${L('تلبينة ركاز من الشعير المطحون، في علبة محكمة الإغلاق.', 'REKAZ talbina from ground barley, in a sealed jar.')}</p>${slot('jar')}`,
+  `<h2>${L('كبة', 'Kibbeh')}</h2><img class="pimg" src="img/platter.jpg" alt="">${menuRow('kib_meat', 'كبة لحم', 'Meat kibbeh')}${menuRow('kib_chk', 'كبة دجاج', 'Chicken kibbeh')}${menuRow('kib_chz', 'كبة جبنة', 'Cheese kibbeh')}`,
+  `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
+  `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
+  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><p>${L('10 أكياس، كل كيس فيه 20 حبة من كل نوع', '10 bags, each with 20 pieces of every type')}</p>${menuRow('box', 'علبة رمضان', 'Ramadan box')}`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
