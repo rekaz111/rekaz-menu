@@ -360,7 +360,7 @@ function renderBoxBuilder(kind) {
   el.innerHTML = `
     <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
     <div class="bag-tabs">${tabs}</div>
-    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة).', 'Double-tap a bag number to fill it with one type (20 pieces).')}</p>
+    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع بأسلوب جميل.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type nicely.')}</p>
     ${boxFill[kind] ? `<div class="fill-panel"><p class="note">${L('اختر النوع اللي تبيه في هذا الكيس (20 حبة):', 'Choose the type for this bag (20 pieces):')}</p>
       <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
       <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
@@ -561,10 +561,13 @@ document.addEventListener('click', e => {
     if (boxLastTap.kind === kind && boxLastTap.i === i && now - boxLastTap.t < 600) {
       boxFill[kind] = true;              // ضغطتين على نفس الكيس: تفتح لوحة التعبئة
       boxLastTap = { kind: '', i: -1, t: 0 };
-    } else {
-      boxFill[kind] = false;
-      boxLastTap = { kind, i, t: now };
+      renderBoxBuilder(kind);
+      const panel = document.querySelector(`#${kind === 'box' ? 'boxBuilder' : 'rboxBuilder'} .fill-panel`);
+      if (panel) setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      return;
     }
+    boxFill[kind] = false;
+    boxLastTap = { kind, i, t: now };
     renderBoxBuilder(kind);
   } else if (t.dataset.bd) {
     const kind = t.dataset.kind, d = Number(t.dataset.bd), bt = t.dataset.bt;
