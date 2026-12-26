@@ -248,12 +248,22 @@ function addScrollHints() {
     d.querySelector('button').addEventListener('click', () => f.scrollBy({ top: f.clientHeight * 0.8, behavior: 'smooth' }));
     f.appendChild(d);
     f.style.touchAction = 'none';
-    const check = () => d.classList.toggle('hide', f.scrollTop + f.clientHeight >= f.scrollHeight - 4);
-    f.addEventListener('scroll', check, { passive: true });
-    check();
+    // الزر يظهر ثواني وقت فتح الصفحة، ويختفي إذا بدأ العميل ينزل أو وصل للأسفل
+    f.addEventListener('scroll', () => { d.dataset.end = ''; d.classList.add('hide'); }, { passive: true });
+    d.dataset.end = f.scrollTop + f.clientHeight >= f.scrollHeight - 4 ? '1' : '';
+    d.classList.add('hide');
   });
 }
 window.addEventListener('resize', () => { addScrollHints(); });
+// يظهر الزر لثلاث ثواني كل ما تنقلب الصفحة، بدون ما يغطي الأزرار بعدها
+function flashHints() {
+  document.querySelectorAll('.scroll-hint').forEach(d => {
+    clearTimeout(d._t);
+    if (d.dataset.end === '1') { d.classList.add('hide'); return; }
+    d.classList.remove('hide');
+    d._t = setTimeout(() => d.classList.add('hide'), 3000);
+  });
+}
 
 function loadCart() {
   try {
@@ -625,6 +635,7 @@ function render() {
     if (front) front.style.pointerEvents = (i === n) ? '' : 'none';
     if (back) back.style.pointerEvents = (i === n - 1) ? '' : 'none';
   });
+  flashHints();
 }
 function next() { if (n < sheets.length) { n++; render(); } }
 function prev() { if (n > 0) { n--; render(); } }
@@ -725,7 +736,7 @@ fillSlots();
 renderBoxBuilder('box');
 renderBoxBuilder('rbox');
 render();
-window.addEventListener('load', () => { updateBar(); addScrollHints(); });
+window.addEventListener('load', () => { updateBar(); addScrollHints(); flashHints(); });
 </script>
 
 <script>
