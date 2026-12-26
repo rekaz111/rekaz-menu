@@ -155,6 +155,8 @@ body{padding-bottom:86px}
 .bag-pick{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;padding:9px 10px;border:2px solid var(--gold);border-radius:12px;background:#fff;color:var(--green)}
 .bag-num{width:72px;height:44px;font-size:18px}
 .bag-list{font-size:14px;color:var(--muted);margin:6px 0 4px;line-height:1.7}
+.bag-qty{flex:none;gap:6px}
+.bag-qty .bag-num{width:56px}
 </style>
 </head>
 <body>
@@ -372,8 +374,10 @@ function renderBoxBuilder(kind) {
       <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
     ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
     <div class="bag-pick-row">
-      <select class="bag-pick" data-bsel="${kind}" aria-label="${L('اختر الصنف', 'Choose the item')}">${BOX_TYPES.map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${pname(t)}</option>`).join('')}</select>
-      <input class="qnum-in bag-num" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${sel}" value="${bag[sel] || 0}" aria-label="${L('العدد', 'Count')}">
+      <select class="bag-pick" data-bsel="${kind}" aria-label="اختر الصنف">${BOX_TYPES.map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${pname(t)}</option>`).join('')}</select>
+      <span class="qty bag-qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${sel}" aria-label="إنقاص">−</button>
+      <input class="qnum qnum-in bag-num" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${sel}" value="${bag[sel] || 0}" aria-label="العدد">
+      <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${sel}" aria-label="زيادة">+</button></span>
     </div>
     <p class="bag-list">${BOX_TYPES.filter(t => bag[t]).map(t => `${pname(t)} × ${bag[t]}`).join('، ') || L('الكيس فاضي لين الحين', 'The bag is empty so far')}</p>
     <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
