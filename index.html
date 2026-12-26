@@ -182,6 +182,16 @@ const PRODUCTS = [
   { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: true },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const BOX_TYPES = ['kib_meat', 'kib_chk', 'kib_chz', 'smb_spn', 'smb_chz', 'smb_meat', 'fg_chz', 'fg_veg', 'fg_msk'];
+// مفتاح السلة: المنتج العادي باسمه، والعلبة باختياراتها مثل box:fg_chz,kib_meat
+function productOf(k) {
+  if (k.startsWith('box:')) {
+    const types = k.slice(4).split(',').filter(t => PID[t]);
+    return types.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', types, price: '', mafrazat: true } : null;
+  }
+  return PID[k] || null;
+}
+let boxSel = [];   // أنواع العلبة المختارة في صفحة العلبة
 const GIFT_FEE = 20;     // رسوم علبة الإهداء الخضراء
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
@@ -214,7 +224,7 @@ window.addEventListener('resize', () => { addScrollHints(); });
 function loadCart() {
   try {
     const d = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
-    Object.entries(d).forEach(([k, v]) => { if (PID[k] && v > 0) cart[k] = v; });
+    Object.entries(d).forEach(([k, v]) => { if (productOf(k) && v > 0) cart[k] = v; });
   } catch (e) {}
 }
 function saveCart() {
@@ -239,13 +249,30 @@ function setQty(id, n) {
   document.querySelectorAll(`[data-qnum="${id}"]`).forEach(el => el.textContent = cart[id] || 0);
   updateBar();
 }
-function cartLines() { return Object.entries(cart).map(([id, n]) => ({ p: PID[id], n })); }
+function cartLines() { return Object.entries(cart).map(([id, n]) => ({ p: productOf(id), n })).filter(x => x.p); }
 function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
 function cartTotal() {
   let sum = 0, complete = true;
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
   if (vals.gift && cartCount()) sum += GIFT_FEE;
   return { sum, complete };
+}
+function boxKey() { return 'box:' + [...boxSel].sort().join(','); }
+function renderBoxBuilder() {
+  const el = document.getElementById('boxBuilder');
+  if (!el) return;
+  const key = boxKey();
+  const ready = boxSel.length > 0;
+  el.innerHTML = `
+    <div class="box-title">${L('اختر المفرزنات اللي تبيها في العلبة', 'Choose the mafrazat for the box')}</div>
+    <div class="box-types">${BOX_TYPES.map(t => `<label class="box-type"><input type="checkbox" data-bt="${t}"${boxSel.includes(t) ? ' checked' : ''}> ${L(PID[t].name, PID[t].en)}</label>`).join('')}</div>
+    <p class="note">${L('العلبة: 10 أكياس، كل كيس فيه 20 حبة من كل نوع تختاره', 'Box: 10 bags, each with 20 pieces of every type you choose')}</p>
+    <div class="qty">
+      <button class="qbtn" type="button" data-act="minus" data-pid="${key}" aria-label="إنقاص" ${ready ? '' : 'disabled'}>−</button>
+      <span class="qnum" data-qnum="${key}">${ready ? (cart[key] || 0) : 0}</span>
+      <button class="qbtn" type="button" data-act="plus" data-pid="${key}" aria-label="زيادة" ${ready ? '' : 'disabled'}>+</button>
+    </div>
+    <p class="note">${ready ? '' : L('اختر نوع واحد على الأقل', 'Choose at least one type')}</p>`;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
 
@@ -284,7 +311,7 @@ function renderOrder() {
   let h = `<h2>${L('سلتك', 'Your cart')}</h2>`;
   lines.forEach(({ p, n }) => {
     h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b>
-      <br><small>${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
+      <br><small>${p.types ? p.types.map(t => L(PID[t].name, PID[t].en)).join('، ') + '<br>' : ''}${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
       <div class="cart-ctrl">
         <div class="qty">
           <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
@@ -364,7 +391,7 @@ function validate() {
 
 function buildMessage() {
   const t = cartTotal();
-  const items = cartLines().map(({ p, n }) => `- ${p.name} × ${n}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
+  const items = cartLines().map(({ p, n }) => `- ${p.name}${p.types ? ' (' + p.types.map(t => PID[t].name).join('، ') + ')' : ''} × ${n}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
   const out = [
     'طلب جديد من ركاز',
     orderType === 'car' ? '🚗 نوع الاستلام: في السيارة' : '🏠 نوع الاستلام: توصيل للمنزل',
@@ -411,6 +438,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.act) {
     const id = t.dataset.pid;
+    if (id === 'box:') return;
     setQty(id, (cart[id] || 0) + (t.dataset.act === 'plus' ? 1 : -1));
     if (orderOpen()) renderOrder();
   } else if (t.dataset.close) {
@@ -423,6 +451,13 @@ document.addEventListener('click', e => {
     renderOrder(); openModal('orderModal');
   } else if (t.id === 'oSend') {
     submitOrder();
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.bt) {
+    const t = e.target.dataset.bt;
+    boxSel = e.target.checked ? [...boxSel, t] : boxSel.filter(x => x !== t);
+    renderBoxBuilder();
   }
 });
 document.addEventListener('input', e => {
@@ -456,7 +491,7 @@ const PAGES = [
   `<h2>${L('كبة', 'Kibbeh')}</h2><img class="pimg" src="img/platter.jpg" alt="">${menuRow('kib_meat', 'كبة لحم', 'Meat kibbeh')}${menuRow('kib_chk', 'كبة دجاج', 'Chicken kibbeh')}${menuRow('kib_chz', 'كبة جبنة', 'Cheese kibbeh')}`,
   `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
-  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><p>${L('10 أكياس، كل كيس فيه 20 حبة من كل نوع', '10 bags, each with 20 pieces of every type')}</p><p class="note">${L('أضف المفرزنات اللي تبيها للسلة، واختر الإهداء في علبة رمضان عند الطلب (+20 د.إ)', 'Add the mafrazat you want to your cart, then choose gift box at checkout (+20 AED)')}</p>`,
+  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><p>${L('10 أكياس، كل كيس فيه 20 حبة من كل نوع', '10 bags, each with 20 pieces of every type')}</p><div id="boxBuilder" class="box-builder"></div>`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
@@ -589,6 +624,7 @@ langBtn.onclick = () => {
 loadCart();
 loadForm();
 fillSlots();
+renderBoxBuilder();
 render();
 window.addEventListener('load', () => { updateBar(); addScrollHints(); });
 </script>
