@@ -131,8 +131,8 @@ body{padding-bottom:86px}
 .box-type .qbtn{width:34px;height:34px;font-size:20px}
 .box-add{width:100%;margin:10px 0}
 .box-hint{background:#f4f1e8;border-right:4px solid var(--gold);padding:10px 12px;border-radius:10px;font-weight:600;color:var(--ink);margin:10px 0 0;line-height:1.7}
-.bag-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
-.bag-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:800;font-size:15px;cursor:pointer;padding:0}
+.bag-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0 10px}
+.bag-btn{width:100%;max-width:30px;aspect-ratio:1;justify-self:center;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:800;font-size:12px;line-height:1;cursor:pointer;padding:0}
 .bag-btn.done{background:var(--green);color:#fff}
 .bag-btn.on{box-shadow:0 0 0 3px var(--gold)}
 .three,.three canvas,.three-full,.three-full canvas{touch-action:none}
