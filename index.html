@@ -382,6 +382,7 @@ function renderBoxBuilder(kind) {
     <p class="bag-list">${BOX_TYPES.filter(t => bag[t]).map(t => `${pname(t)} × ${bag[t]}`).join('، ') || L('الكيس فاضي لين الحين', 'The bag is empty so far')}</p>
     <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
     <div class="bag-tabs">${tabs}</div>
+    <p class="note">${L('تقدر تطلب هذي العلبة من الواتساب، من زر اطلب الحين تحت.', 'You can order this box via WhatsApp, using the Order now button below.')}</p>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
     <p class="note">${L('داخل العلبة ' + BAGS_PER_BOX + ' أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds ' + BAGS_PER_BOX + ' bags, each with exactly 20 pieces of any types you choose')}</p>
