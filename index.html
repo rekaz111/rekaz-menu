@@ -125,6 +125,11 @@ body{padding-bottom:86px}
 .scroll-hint{pointer-events:none}
 .scroll-hint button{pointer-events:auto}
 .box-only{font-weight:800;color:#9b2c2c;margin:4px 0 8px}
+.box-type{flex-wrap:wrap;gap:6px}
+.box-type>span:first-child{flex:1 1 90px;min-width:0}
+.box-type .qty{flex:none;gap:8px}
+.box-type .qbtn{width:34px;height:34px;font-size:20px}
+.box-add{width:100%;margin:10px 0}
 </style>
 </head>
 <body>
@@ -288,11 +293,7 @@ function renderBoxBuilder() {
       <span class="qnum">${boxComp[t] || 0}</span>
       <button class="qbtn" type="button" data-bd="1" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس', 'Total per bag')}: ${total} / 20</p>
-    <div class="qty">
-      <button class="qbtn" type="button" data-act="minus" data-pid="${key}" aria-label="إنقاص" ${ok ? '' : 'disabled'}>−</button>
-      <span class="qnum" data-qnum="${key}">${ok ? (cart[key] || 0) : 0}</span>
-      <button class="qbtn" type="button" data-act="plus" data-pid="${key}" aria-label="زيادة" ${ok ? '' : 'disabled'}>+</button>
-    </div>
+    <button class="btn-solid box-add" type="button" data-add-box ${ok ? '' : 'disabled'}>${L('أضف علبة للسلة', 'Add a box to cart')} (${ok ? (cart[key] || 0) : 0})</button>
         <p class="note">${ok ? '' : L('كمّل الكيس لين يصير المجموع 20', 'Fill the bag until the total is 20')}</p>
     <p class="note">${L('داخل العلبة 10 أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds 10 bags, each with exactly 20 pieces of any types you choose')}</p>
 `;
@@ -457,7 +458,7 @@ function submitOrder() {
 document.addEventListener('click', e => {
   const modalBg = e.target.classList && e.target.classList.contains('modal-bg') ? e.target : null;
   if (modalBg) { closeModal(modalBg.id); return; }
-  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],#oSend,#orderBtn');
+  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],[data-add-box],#oSend,#orderBtn');
   if (!t) return;
   if (t.dataset.act) {
     const id = t.dataset.pid;
@@ -468,6 +469,10 @@ document.addEventListener('click', e => {
     closeModal(t.dataset.close);
   } else if (t.dataset.type) {
     readVals(); orderType = t.dataset.type; renderOrder();
+  } else if (t.hasAttribute('data-add-box')) {
+    const k = boxKey();
+    if (boxTotal() === 20) setQty(k, (cart[k] || 0) + 1);
+    renderBoxBuilder();
   } else if (t.dataset.bd) {
     const d = Number(t.dataset.bd);
     if (d > 0 && boxTotal() >= 20) return;
@@ -512,7 +517,7 @@ const PAGES = [
   `<h2>${L('كبة', 'Kibbeh')}</h2><img class="pimg" src="img/platter.jpg" alt="">${menuRow('kib_meat', 'كبة لحم', 'Meat kibbeh')}${menuRow('kib_chk', 'كبة دجاج', 'Chicken kibbeh')}${menuRow('kib_chz', 'كبة جبنة', 'Cheese kibbeh')}`,
   `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
-  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><div id="boxBuilder" class="box-builder"></div>`,
+  `<h2>${L('رمضان بنكهة ركاز', 'Ramadan, Rekaz Style')}</h2><img class="pimg" src="img/box.jpg" alt=""><div id="boxBuilder" class="box-builder"></div>`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
