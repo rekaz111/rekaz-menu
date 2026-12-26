@@ -360,7 +360,7 @@ function renderBoxBuilder(kind) {
   el.innerHTML = `
     <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
     <div class="bag-tabs">${tabs}</div>
-    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع بأسلوب جميل.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type nicely.')}</p>
+    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
     ${boxFill[kind] ? `<div class="fill-panel"><p class="note">${L('اختر النوع اللي تبيه في هذا الكيس (20 حبة):', 'Choose the type for this bag (20 pieces):')}</p>
       <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
       <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
@@ -631,7 +631,7 @@ const PAGES = [
   `<h2>${L('كوكيز التلبينة', 'Talbina Cookies')}</h2><div id="cookie3d" class="three"></div><p class="desc">${L('كوكيز التلبينة الطري، بار ذهبي محمّر من الأطراف على قاعدة شوكولاتة، ومزيّن بقطرات شوكولاتة.', 'Soft talbina cookie bar, golden with toasted edges on a chocolate base, topped with chocolate drops.')}</p>${slot('cookie')}`,
   `<h2>${L('تلبينة', 'Talbina')}</h2><div id="jar3d" class="three"></div><p class="desc">${L('تلبينة ركاز من الشعير المطحون، في علبة محكمة الإغلاق.', 'REKAZ talbina from ground barley, in a sealed jar.')}</p>${slot('jar')}`,
   `<h2>${L('كبة', 'Kibbeh')}</h2><img class="pimg" src="img/platter.jpg" alt="">${menuRow('kib_meat', 'كبة لحم', 'Meat kibbeh')}${menuRow('kib_chk', 'كبة دجاج', 'Chicken kibbeh')}${menuRow('kib_chz', 'كبة جبنة', 'Cheese kibbeh')}`,
-  `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
+  `<h2>${L('سمبوسك', 'Sambousek')}</h2><img class="pimg" src="img/sambousek.jpg" alt="">${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
   `<h2>${L('رمضان بنكهة ركاز', 'Ramadan, Rekaz Style')}</h2><img class="pimg" src="img/box.jpg" alt=""><div id="boxBuilder" class="box-builder"></div>`,
   `<h2>${L('العلبة العادية', 'Regular Box')}</h2><div id="rboxBuilder" class="box-builder"></div>`,
