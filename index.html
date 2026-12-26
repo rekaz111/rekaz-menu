@@ -267,7 +267,9 @@ window.addEventListener('resize', () => { addScrollHints(); });
 function flashHints() {
   document.querySelectorAll('.scroll-hint').forEach(d => {
     clearTimeout(d._t);
-    if (d.dataset.end === '1') { d.classList.add('hide'); return; }
+    const f = d.parentElement;
+    const left = f.scrollHeight - f.clientHeight - f.scrollTop;   // كم باقي للنزول فعلاً
+    if (left <= 40 || d.dataset.end === '1') { d.classList.add('hide'); return; }
     d.classList.remove('hide');
     d._t = setTimeout(() => d.classList.add('hide'), 3000);
   });
