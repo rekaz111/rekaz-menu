@@ -135,6 +135,9 @@ body{padding-bottom:86px}
 .bag-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:800;font-size:15px;cursor:pointer;padding:0}
 .bag-btn.done{background:var(--green);color:#fff}
 .bag-btn.on{box-shadow:0 0 0 3px var(--gold)}
+.three,.three canvas,.three-full,.three-full canvas{touch-action:none}
+.qnum-in{width:58px;padding:4px 6px;border:2px solid #e3dccb;border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:17px;color:var(--green);text-align:center;-moz-appearance:textfield}
+.qnum-in::-webkit-outer-spin-button,.qnum-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
 <body>
@@ -269,7 +272,7 @@ function fillSlots() {
       <div class="price-line">${p.price !== '' ? p.price + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</div>
       <div class="qty">
         <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
-        <span class="qnum" data-qnum="${p.id}">${cart[p.id] || 0}</span>
+        <input class="qnum qnum-in" type="number" inputmode="numeric" min="0" max="999" data-qnum="${p.id}" value="${cart[p.id] || 0}" aria-label="العدد">
         <button class="qbtn" type="button" data-act="plus" data-pid="${p.id}" aria-label="زيادة">+</button>
       </div>`;
   });
@@ -277,7 +280,7 @@ function fillSlots() {
 function setQty(id, n) {
   if (n <= 0) delete cart[id]; else cart[id] = n;
   saveCart();
-  document.querySelectorAll(`[data-qnum="${id}"]`).forEach(el => el.textContent = cart[id] || 0);
+  document.querySelectorAll(`[data-qnum="${id}"]`).forEach(el => { if (el.tagName === 'INPUT') el.value = cart[id] || 0; else el.textContent = cart[id] || 0; });
   updateBar();
 }
 function cartLines() { return Object.entries(cart).map(([id, n]) => ({ p: productOf(id), n })).filter(x => x.p); }
@@ -293,6 +296,29 @@ function hasGiftBox() { return cartLines().some(({ p }) => p.id.startsWith('box:
 function boxKey(kind, comp) {
   const e = Object.entries(comp).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
   return kind + ':' + e.map(([t, c]) => `${t}=${c}`).join(',');
+}
+function bagChanged(kind) {
+  const bags = boxBags[kind];
+  const bag = bags[boxCur[kind]];
+  if (bagTotal(bag) === 20) {
+    if (bags.every(b => bagTotal(b) === 20)) {
+      // كل الأكياس العشرة مكتملة: تنضاف العلبة للسلة تلقائياً وتبدأ علبة جديدة
+      const sum = {};
+      bags.forEach(b => Object.entries(b).forEach(([x, c]) => { sum[x] = (sum[x] || 0) + c; }));
+      const k = boxKey(kind, sum);
+      setQty(k, (cart[k] || 0) + 1);
+      boxBags[kind] = newBags();
+      boxCur[kind] = 0;
+      boxAdded[kind] = true;
+    } else {
+      // انتقل تلقائياً لأول كيس غير مكتمل
+      for (let n = 1; n <= BAGS_PER_BOX; n++) {
+        const idx = (boxCur[kind] + n) % BAGS_PER_BOX;
+        if (bagTotal(bags[idx]) !== 20) { boxCur[kind] = idx; break; }
+      }
+    }
+  }
+  renderBoxBuilder(kind);
 }
 function renderBoxBuilder(kind) {
   const el = document.getElementById(kind === 'box' ? 'boxBuilder' : 'rboxBuilder');
@@ -311,7 +337,7 @@ function renderBoxBuilder(kind) {
     ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
     <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
       <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
-      <span class="qnum">${bag[t] || 0}</span>
+      <input class="qnum qnum-in" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${t}" value="${bag[t] || 0}" aria-label="العدد">
       <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
@@ -360,7 +386,7 @@ function renderOrder() {
       <div class="cart-ctrl">
         <div class="qty">
           <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
-          <span class="qnum" data-qnum="${p.id}">${n}</span>
+          <input class="qnum qnum-in" type="number" inputmode="numeric" min="0" max="999" data-qnum="${p.id}" value="${n}" aria-label="العدد">
           <button class="qbtn" type="button" data-act="plus" data-pid="${p.id}" aria-label="زيادة">+</button>
         </div>
         <button class="link-del" type="button" data-remove="${p.id}">${L('حذف', 'Remove')}</button>
@@ -468,7 +494,7 @@ function submitOrder() {
   if (err) { box.textContent = err; return; }
   window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(buildMessage())}`, '_blank');
   Object.keys(cart).forEach(k => delete cart[k]);
-  document.querySelectorAll('[data-qnum]').forEach(el => el.textContent = '0');
+  document.querySelectorAll('[data-qnum]').forEach(el => { if (el.tagName === 'INPUT') el.value = 0; else el.textContent = '0'; });
   saveCart();
   orderType = null;
   updateBar();
@@ -495,36 +521,35 @@ document.addEventListener('click', e => {
     renderBoxBuilder(t.dataset.kind);
   } else if (t.dataset.bd) {
     const kind = t.dataset.kind, d = Number(t.dataset.bd), bt = t.dataset.bt;
-    const bags = boxBags[kind];
-    const bag = bags[boxCur[kind]];
+    const bag = boxBags[kind][boxCur[kind]];
     if (d > 0 && bagTotal(bag) >= 20) return;
     boxAdded[kind] = false;
     bag[bt] = Math.max(0, (bag[bt] || 0) + d);
-    if (bagTotal(bag) === 20) {
-      if (bags.every(b => bagTotal(b) === 20)) {
-        // كل الأكياس العشرة مكتملة: تنضاف العلبة للسلة تلقائياً وتبدأ علبة جديدة
-        const sum = {};
-        bags.forEach(b => Object.entries(b).forEach(([x, c]) => { sum[x] = (sum[x] || 0) + c; }));
-        const k = boxKey(kind, sum);
-        setQty(k, (cart[k] || 0) + 1);
-        boxBags[kind] = newBags();
-        boxCur[kind] = 0;
-        boxAdded[kind] = true;
-      } else {
-        // انتقل تلقائياً لأول كيس غير مكتمل
-        for (let n = 1; n <= BAGS_PER_BOX; n++) {
-          const idx = (boxCur[kind] + n) % BAGS_PER_BOX;
-          if (bagTotal(bags[idx]) !== 20) { boxCur[kind] = idx; break; }
-        }
-      }
-    }
-    renderBoxBuilder(kind);
+    bagChanged(kind);
   } else if (t.dataset.remove) {
     setQty(t.dataset.remove, 0); renderOrder();
   } else if (t.id === 'orderBtn') {
     renderOrder(); openModal('orderModal');
   } else if (t.id === 'oSend') {
     submitOrder();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el || el.tagName !== 'INPUT') return;
+  if (el.dataset.qnum !== undefined) {
+    const n = Math.min(999, Math.max(0, Math.floor(Number(el.value) || 0)));
+    setQty(el.dataset.qnum, n);
+    if (orderOpen()) renderOrder();
+    return;
+  }
+  if (el.dataset.bin !== undefined) {
+    const kind = el.dataset.bin, bt = el.dataset.bt;
+    const bag = boxBags[kind][boxCur[kind]];
+    const others = bagTotal(bag) - (bag[bt] || 0);
+    bag[bt] = Math.min(Math.max(0, Math.floor(Number(el.value) || 0)), 20 - others);
+    boxAdded[kind] = false;
+    bagChanged(kind);
   }
 });
 document.addEventListener('input', e => {
@@ -613,8 +638,11 @@ let dragMode = null;      // 'flip' = تقليب الصفحة، 'scroll' = تم�
 let scrollFace = null, scrollTop0 = 0;
 function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; }
 function clearSheetStyle(el) { el.style.transition = ''; el.style.transform = ''; }
+let threeDown = null;   // مكان اللمس على المنتج ثلاثي الأبعاد (عشان ما يتقلب الكتاب وهو يتحرك)
 book.addEventListener('pointerdown', e => {
   if (e.target.closest('a, button, input, select, textarea')) return;
+  if (e.target.closest('.three')) { dragStartX = null; threeDown = [e.clientX, e.clientY]; return; }
+  threeDown = null;
   dragStartX = e.clientX; dragStartY = e.clientY;
   dragMoved = false; dragDir = 0; dragProgress = 0; justDragged = false; dragMode = null;
   const face = e.target.closest('.face');
@@ -661,6 +689,7 @@ book.addEventListener('pointercancel', endDrag);
 book.addEventListener('click', e => {
   if (justDragged) return;
   if (e.target.closest('a, button, input, select, textarea')) return;
+  if (e.target.closest('.three') && threeDown && Math.hypot(e.clientX - threeDown[0], e.clientY - threeDown[1]) > 8) return;   // كان تحريك للمنتج مو ضغطة
   const r = book.getBoundingClientRect();
   (e.clientX < r.left + r.width / 2) ? prev() : next();
 });
