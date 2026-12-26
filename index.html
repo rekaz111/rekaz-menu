@@ -203,15 +203,18 @@ function stepOf(id) { return 1; }
 // مجموع حبات المفرزنات (الكبة والسمبوسك والأصابع) خارج العلبة لازم يكون 20 بالضبط
 function savouryCount() { return cartLines().filter(({ p }) => BOX_TYPES.includes(p.id)).reduce((a, { n }) => a + n, 0); }
 function productOf(k) {
-  if (k.startsWith('box:')) {
-    const comp = k.slice(4).split(',').filter(Boolean)
+  const m = k.match(/^(rbox|box):(.*)$/);
+  if (m) {
+    const comp = m[2].split(',').filter(Boolean)
       .map(x => { const [t, c] = x.split('='); return { t, c: Number(c) }; })
       .filter(x => PID[x.t] && x.c > 0);
-    return comp.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', comp, price: 20, mafrazat: true } : null;
+    if (!comp.length) return null;
+    const reg = m[1] === 'rbox';
+    return { id: k, name: reg ? 'علبة رمضان العادية' : 'علبة رمضان', en: reg ? 'Regular Ramadan box' : 'Ramadan box', comp, price: 20, mafrazat: true };
   }
   return PID[k] || null;
 }
-let boxComp = {};    // عدد كل نوع داخل الكيس الواحد (المجموع 20)
+const boxComps = { box: {}, rbox: {} };    // عدد كل نوع داخل الكيس الواحد (المجموع 20) لكل علبة
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
 let orderType = null;     // 'car' | 'home' | null
@@ -276,25 +279,28 @@ function cartTotal() {
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
   return { sum, complete };
 }
-function boxTotal() { return Object.values(boxComp).reduce((a, b) => a + (b || 0), 0); }
-function boxKey() {
-  const e = Object.entries(boxComp).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
-  return 'box:' + e.map(([t, c]) => `${t}=${c}`).join(',');
+function boxTotal(kind) { return Object.values(boxComps[kind]).reduce((a, b) => a + (b || 0), 0); }
+function hasGiftBox() { return cartLines().some(({ p }) => p.id.startsWith('box:')); }
+function boxKey(kind) {
+  const e = Object.entries(boxComps[kind]).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
+  return kind + ':' + e.map(([t, c]) => `${t}=${c}`).join(',');
 }
-function renderBoxBuilder() {
-  const el = document.getElementById('boxBuilder');
+function renderBoxBuilder(kind) {
+  const el = document.getElementById(kind === 'box' ? 'boxBuilder' : 'rboxBuilder');
   if (!el) return;
-  const total = boxTotal(), ok = total === 20, key = boxKey();
+  const comp = boxComps[kind];
+  const total = boxTotal(kind), ok = total === 20, key = boxKey(kind);
+  const gift = kind === 'box';
   el.innerHTML = `
     <div class="box-title">${L('اختر المفرزنات اللي تبيها في كل كيس', 'Choose the mafrazat for each bag')}</div>
-    <p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>
+    ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
     <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
-      <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-bt="${t}" aria-label="إنقاص">−</button>
-      <span class="qnum">${boxComp[t] || 0}</span>
-      <button class="qbtn" type="button" data-bd="1" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
+      <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
+      <span class="qnum">${comp[t] || 0}</span>
+      <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس', 'Total per bag')}: ${total} / 20</p>
-    <button class="btn-solid box-add" type="button" data-add-box ${ok ? '' : 'disabled'}>${L('أضف علبة للسلة', 'Add a box to cart')} (${ok ? (cart[key] || 0) : 0})</button>
-        <p class="note">${ok ? '' : L('كمّل الكيس لين يصير المجموع 20', 'Fill the bag until the total is 20')}</p>
+    <button class="btn-solid box-add" type="button" data-add-box="${kind}" ${ok ? '' : 'disabled'}>${L('أضف علبة للسلة', 'Add a box to cart')} (${ok ? (cart[key] || 0) : 0})</button>
+    <p class="note">${ok ? '' : L('كمّل الكيس لين يصير المجموع 20', 'Fill the bag until the total is 20')}</p>
     <p class="note">${L('داخل العلبة 10 أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds 10 bags, each with exactly 20 pieces of any types you choose')}</p>
 `;
 }
@@ -362,7 +368,7 @@ function renderOrder() {
       ${notMaf.map(p => L(p.name, p.en)).join('، ')}</div>`;
   }
 
-  if (hasBox()) h += field('giftName', L('اسم الشخص اللي تهديه العلبة', 'Recipient name for the box'), { req: true });
+  if (hasGiftBox()) h += field('giftName', L('اسم الشخص اللي تهديه العلبة', 'Recipient name for the box'), { req: true });
   if (orderType === 'car') {
     h += field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
        + field('car', L('رقم السيارة', 'Car plate number'), { req: true, ph: 'مثال: A 12345' });
@@ -395,7 +401,7 @@ function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971
 
 function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
-  if (hasBox() && !vals.giftName?.trim()) return 'اكتب اسم الشخص اللي تهدي له العلبة.';
+  if (hasGiftBox() && !vals.giftName?.trim()) return 'اكتب اسم الشخص اللي تهدي له العلبة.';
   if (savouryCount() && savouryCount() !== 20) return `الكبة والسمبوسك والأصابع لازم يكون المجموع 20 قطعة بالضبط. الحالي: ${savouryCount()}`;
   if (!orderType) return 'اختر نوع الاستلام.';
   if (orderType === 'home') {
@@ -425,7 +431,7 @@ function buildMessage() {
     items,
     `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
     '',
-    ...(hasBox() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
+    ...(hasGiftBox() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
     `الجوال: ${intlPhone(vals.phone)}`,
   ];
   if (orderType === 'car') {
@@ -470,14 +476,15 @@ document.addEventListener('click', e => {
   } else if (t.dataset.type) {
     readVals(); orderType = t.dataset.type; renderOrder();
   } else if (t.hasAttribute('data-add-box')) {
-    const k = boxKey();
-    if (boxTotal() === 20) setQty(k, (cart[k] || 0) + 1);
-    renderBoxBuilder();
+    const kind = t.dataset.addBox;
+    const k = boxKey(kind);
+    if (boxTotal(kind) === 20) setQty(k, (cart[k] || 0) + 1);
+    renderBoxBuilder(kind);
   } else if (t.dataset.bd) {
-    const d = Number(t.dataset.bd);
-    if (d > 0 && boxTotal() >= 20) return;
-    boxComp[t.dataset.bt] = Math.max(0, (boxComp[t.dataset.bt] || 0) + d);
-    renderBoxBuilder();
+    const kind = t.dataset.kind, d = Number(t.dataset.bd);
+    if (d > 0 && boxTotal(kind) >= 20) return;
+    boxComps[kind][t.dataset.bt] = Math.max(0, (boxComps[kind][t.dataset.bt] || 0) + d);
+    renderBoxBuilder(kind);
   } else if (t.dataset.remove) {
     setQty(t.dataset.remove, 0); renderOrder();
   } else if (t.id === 'orderBtn') {
@@ -518,6 +525,7 @@ const PAGES = [
   `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
   `<h2>${L('رمضان بنكهة ركاز', 'Ramadan, Rekaz Style')}</h2><img class="pimg" src="img/box.jpg" alt=""><div id="boxBuilder" class="box-builder"></div>`,
+  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><div id="rboxBuilder" class="box-builder"></div>`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
@@ -650,7 +658,8 @@ langBtn.onclick = () => {
 loadCart();
 loadForm();
 fillSlots();
-renderBoxBuilder();
+renderBoxBuilder('box');
+renderBoxBuilder('rbox');
 render();
 window.addEventListener('load', () => { updateBar(); addScrollHints(); });
 </script>
