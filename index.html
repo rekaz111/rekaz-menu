@@ -271,7 +271,7 @@ function renderBoxBuilder() {
   el.innerHTML = `
     <div class="box-title">${L('اختر المفرزنات اللي تبيها في العلبة', 'Choose the mafrazat for the box')}</div>
     <div class="box-types">${BOX_TYPES.map(t => `<label class="box-type"><input type="checkbox" data-bt="${t}"${boxSel.includes(t) ? ' checked' : ''}> ${L(PID[t].name, PID[t].en)}</label>`).join('')}</div>
-    <p class="note">${L('العلبة: 10 أكياس، كل كيس فيه 20 حبة من كل نوع تختاره', 'Box: 10 bags, each with 20 pieces of every type you choose')}</p>
+    <p class="note">${L('داخل العلبة 10 أكياس من المفرزنات من اختيارك، وفي كل كيس 20 حبة (مثلاً من الأصابع)', 'The box holds 10 bags of mafrazat of your choice, each bag has 20 pieces (for example, fingers)')}</p>
     <p class="box-price">${L('20 د.إ لكل علبة إهداء', 'AED 20 per gift box')}</p>
     <div class="qty">
       <button class="qbtn" type="button" data-act="minus" data-pid="${key}" aria-label="إنقاص" ${ready ? '' : 'disabled'}>−</button>
