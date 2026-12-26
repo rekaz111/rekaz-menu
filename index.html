@@ -211,7 +211,7 @@ function productOf(k) {
       .filter(x => PID[x.t] && x.c > 0);
     if (!comp.length) return null;
     const reg = m[1] === 'rbox';
-    return { id: k, name: reg ? 'علبة رمضان العادية' : 'علبة رمضان', en: reg ? 'Regular Ramadan box' : 'Ramadan box', comp, price: 20, mafrazat: true };
+    return { id: k, name: reg ? 'العلبة العادية' : 'علبة رمضان', en: reg ? 'Regular box' : 'Ramadan box', comp, price: 20, mafrazat: true };
   }
   return PID[k] || null;
 }
@@ -532,7 +532,7 @@ const PAGES = [
   `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
   `<h2>${L('رمضان بنكهة ركاز', 'Ramadan, Rekaz Style')}</h2><img class="pimg" src="img/box.jpg" alt=""><div id="boxBuilder" class="box-builder"></div>`,
-  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><div id="rboxBuilder" class="box-builder"></div>`,
+  `<h2>${L('العلبة العادية', 'Regular Box')}</h2><div id="rboxBuilder" class="box-builder"></div>`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
