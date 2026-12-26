@@ -367,12 +367,12 @@ function renderBoxBuilder(kind) {
       <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
       <input class="qnum qnum-in" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${t}" value="${bag[t] || 0}" aria-label="العدد">
       <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
+    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
+    <div class="bag-tabs">${tabs}</div>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
     <p class="note">${L('داخل العلبة ' + BAGS_PER_BOX + ' أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds ' + BAGS_PER_BOX + ' bags, each with exactly 20 pieces of any types you choose')}</p>
     ${gift ? '' : `<p class="note">${L('كل ' + BAGS_PER_BOX + ' أكياس تكمّل علبة وتنضاف للسلة تلقائياً.', 'Every ' + BAGS_PER_BOX + ' bags complete a box and it is added to your cart automatically.')}</p>`}
-    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
-    <div class="bag-tabs">${tabs}</div>
 `;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
