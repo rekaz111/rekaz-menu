@@ -81,6 +81,8 @@ body{padding-bottom:86px}
 .modal-x:hover{background:var(--gold);color:var(--green-d)}
 .cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3dbc3}
 .cart-item small{color:var(--muted)}
+.gift-row{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green);margin:14px 0 10px;cursor:pointer}
+.gift-row input{width:18px;height:18px;accent-color:var(--green)}
 .cart-ctrl{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cart-ctrl .qbtn{width:34px;height:34px;font-size:20px}
 .link-del{background:none;border:none;color:#9b2c2c;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:4px}
@@ -177,10 +179,10 @@ const PRODUCTS = [
   { id: 'fg_chz',   name: 'أصابع الجبن',           en: 'Cheese fingers',              price: '', mafrazat: true },
   { id: 'fg_veg',   name: 'أصابع الخضروات',        en: 'Vegetable fingers',           price: '', mafrazat: true },
   { id: 'fg_msk',   name: 'أصابع المسخن',          en: 'Musakhan fingers',            price: '', mafrazat: true },
-  { id: 'box',      name: 'علبة رمضان',            en: 'Ramadan box',                 price: '', mafrazat: true },
   { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: true },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const GIFT_FEE = 20;     // رسوم علبة الإهداء الخضراء
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
 let orderType = null;     // 'car' | 'home' | null
@@ -242,6 +244,7 @@ function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
 function cartTotal() {
   let sum = 0, complete = true;
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
+  if (vals.gift && cartCount()) sum += GIFT_FEE;
   return { sum, complete };
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
@@ -258,7 +261,7 @@ function saveForm() {
   try { localStorage.setItem(FORM_KEY, JSON.stringify(vals)); } catch (e) {}
 }
 function readVals() {
-  document.querySelectorAll('#orderBody [data-f]').forEach(el => vals[el.dataset.f] = el.value);
+  document.querySelectorAll('#orderBody [data-f]').forEach(el => vals[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value);
   saveForm();
 }
 function field(key, label, o = {}) {
@@ -300,8 +303,11 @@ function renderOrder() {
       <button type="button" class="seg-btn${orderType === 'home' ? ' on' : ''}" data-type="home">${L('في المنزل', 'Home delivery')}</button>
     </div>`;
 
-  if (orderType === 'home' && notMaf.length) {
-    h += `<div class="err">${L('التوصيل للبيت للمفرزنات فقط. احذف هذي المنتجات أو اختر "في السيارة":', 'Home delivery is for mafrazat only. Remove these items or choose "In my car":')}
+  h += `<label class="gift-row"><input type="checkbox" data-f="gift"${vals.gift ? ' checked' : ''}> ${L('إهداء في علبة رمضان الخضراء (+20 د.إ)', 'Gift in the green REKAZ box (+20 AED)')}</label>`;
+  if (vals.gift) h += field('giftName', L('اسم الشخص المُهدى له (اختياري)', 'Recipient name (optional)'));
+
+  if ((orderType === 'home' || vals.gift) && notMaf.length) {
+    h += `<div class="err">${vals.gift ? L('علبة الإهداء للمفرزنات فقط. احذف هذي المنتجات:', 'The gift box is for mafrazat only. Remove these items:') : L('التوصيل للبيت للمفرزنات فقط. احذف هذي المنتجات أو اختر "في السيارة":', 'Home delivery is for mafrazat only. Remove these items or choose "In my car":')}
       ${notMaf.map(p => L(p.name, p.en)).join('، ')}</div>`;
   }
 
@@ -338,6 +344,8 @@ function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971
 function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
   if (!orderType) return 'اختر نوع الاستلام.';
+  const notMafAll = cartLines().filter(({ p }) => !p.mafrazat);
+  if (vals.gift && notMafAll.length) return 'علبة الإهداء للمفرزنات فقط. احذف المنتجات الأخرى.';
   if (orderType === 'home') {
     const notMaf = cartLines().filter(({ p }) => !p.mafrazat);
     if (notMaf.length) return 'التوصيل للبيت للمفرزنات فقط. احذف المنتجات الأخرى أو اختر "في السيارة".';
@@ -365,6 +373,8 @@ function buildMessage() {
     items,
     `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
     '',
+    ...(vals.gift ? ['🎁 إهداء في علبة رمضان الخضراء (+20 د.إ)'] : []),
+    ...(vals.gift && vals.giftName?.trim() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
     `الجوال: ${intlPhone(vals.phone)}`,
   ];
   if (orderType === 'car') {
@@ -419,7 +429,11 @@ document.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.f) { vals[e.target.dataset.f] = e.target.value; saveForm(); }
 });
 document.addEventListener('change', e => {
-  if (e.target.dataset && e.target.dataset.f) { vals[e.target.dataset.f] = e.target.value; saveForm(); }
+  if (e.target.dataset && e.target.dataset.f) {
+    vals[e.target.dataset.f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    saveForm();
+    if (e.target.type === 'checkbox') renderOrder();
+  }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModal('orderModal'); closeModal('okModal'); }
@@ -442,7 +456,7 @@ const PAGES = [
   `<h2>${L('كبة', 'Kibbeh')}</h2><img class="pimg" src="img/platter.jpg" alt="">${menuRow('kib_meat', 'كبة لحم', 'Meat kibbeh')}${menuRow('kib_chk', 'كبة دجاج', 'Chicken kibbeh')}${menuRow('kib_chz', 'كبة جبنة', 'Cheese kibbeh')}`,
   `<h2>${L('سمبوسك', 'Sambousek')}</h2>${menuRow('smb_spn', 'سمبوسك سبانخ', 'Spinach sambousek')}${menuRow('smb_chz', 'سمبوسك جبن', 'Cheese sambousek')}${menuRow('smb_meat', 'سمبوسك لحم', 'Meat sambousek')}`,
   `<h2>${L('أصابع', 'Fingers')}</h2><div class="pimgs"><img src="img/fingers-1.jpg" alt=""><img src="img/fingers-2.jpg" alt=""></div>${menuRow('fg_chz', 'أصابع الجبن', 'Cheese fingers')}${menuRow('fg_veg', 'أصابع الخضروات', 'Vegetable fingers')}${menuRow('fg_msk', 'أصابع المسخن', 'Musakhan fingers')}`,
-  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><p>${L('10 أكياس، كل كيس فيه 20 حبة من كل نوع', '10 bags, each with 20 pieces of every type')}</p>${menuRow('box', 'علبة رمضان', 'Ramadan box')}`,
+  `<h2>${L('علبة رمضان', 'Ramadan Box')}</h2><img class="pimg" src="img/box.jpg" alt=""><p>${L('10 أكياس، كل كيس فيه 20 حبة من كل نوع', '10 bags, each with 20 pieces of every type')}</p><p class="note">${L('أضف المفرزنات اللي تبيها للسلة، واختر الإهداء في علبة رمضان عند الطلب (+20 د.إ)', 'Add the mafrazat you want to your cart, then choose gift box at checkout (+20 AED)')}</p>`,
   `<h2>${L('عن ركاز', 'About REKAZ')}</h2><div class="info"><p><b>${L('ركاز… نكهة إماراتية بطابع صحي', 'REKAZ… an Emirati flavor with a healthy touch')}</b></p><p>${L('نقدّم التلبينة ومنتجات الشعير، بمكوّنات مختارة تضيف إلى يومك مذاقًا طيبًا وخيارًا صحيًا.', 'We offer talbina and barley products, made with selected ingredients that add a good taste and a healthy choice to your day.')}</p><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p>${L('نخدمكم في دبي، المزهر 3.', 'Serving you in Dubai, Al Mizhar 3.')}</p></div>`,
   `<h2>${L('تواصل معنا', 'Contact us')}</h2><div class="info">
      <p><b>${L('واتساب', 'WhatsApp')}:</b> ${CONTACT.whatsapp ? `<a href="${WA_HREF}" target="_blank" dir="ltr">+971 50 194 5005</a>` : L('قريباً', 'Coming soon')}</p>
