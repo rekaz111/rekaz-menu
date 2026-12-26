@@ -151,6 +151,10 @@ body{padding-bottom:86px}
 .fill-types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .fill-type{background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .fill-type:hover{background:var(--gold);color:var(--green-d)}
+.bag-pick-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.bag-pick{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;padding:9px 10px;border:2px solid var(--gold);border-radius:12px;background:#fff;color:var(--green)}
+.bag-num{width:72px;height:44px;font-size:18px}
+.bag-list{font-size:14px;color:var(--muted);margin:6px 0 4px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -240,6 +244,7 @@ const newBags = () => Array.from({ length: BAGS_PER_BOX }, () => ({}));
 const boxBags = { box: newBags(), rbox: newBags() };   // الأكياس العشرة لكل علبة (كل كيس يكمل 20)
 const boxCur = { box: 0, rbox: 0 };                    // الكيس الحالي اللي يتعدل
 const boxAdded = { box: false, rbox: false };
+const boxSel = { box: BOX_TYPES[0], rbox: BOX_TYPES[0] };   // النوع اللي مختاره من القائمة
 const boxFill = { box: false, rbox: false };   // لوحة تعبئة الكيس بنوع واحد (ضغطتين على رقم الكيس)
 let boxLastTap = { kind: '', i: -1, t: 0 };
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
@@ -324,6 +329,7 @@ function boxKey(kind, comp) {
   const e = Object.entries(comp).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
   return kind + ':' + e.map(([t, c]) => `${t}=${c}`).join(',');
 }
+function pname(t) { return document.documentElement.classList.contains('lang-en') ? PID[t].en : PID[t].name; }
 function bagChanged(kind) {
   const bags = boxBags[kind];
   const bag = bags[boxCur[kind]];
@@ -353,6 +359,7 @@ function renderBoxBuilder(kind) {
   const bags = boxBags[kind], cur = boxCur[kind], bag = bags[cur];
   const total = bagTotal(bag), ok = total === 20;
   const gift = kind === 'box';
+  const sel = boxSel[kind];
   const tabs = bags.map((b, i) => `<button class="bag-btn${bagTotal(b) === 20 ? ' done' : ''}${i === cur ? ' on' : ''}" type="button" data-kind="${kind}" data-pick-bag="${i}" aria-label="${i + 1}">${i + 1}</button>`).join('');
   let hint = '';
   if (boxAdded[kind]) hint = L('تمت إضافة علبة للسلة ✓ تقدر تبدأ علبة ثانية الحين.', 'A box was added to your cart ✓ You can start another box now.');
@@ -364,10 +371,11 @@ function renderBoxBuilder(kind) {
       <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
       <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
     ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
-    <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
-      <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
-      <input class="qnum qnum-in" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${t}" value="${bag[t] || 0}" aria-label="العدد">
-      <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
+    <div class="bag-pick-row">
+      <select class="bag-pick" data-bsel="${kind}" aria-label="${L('اختر الصنف', 'Choose the item')}">${BOX_TYPES.map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${pname(t)}</option>`).join('')}</select>
+      <input class="qnum-in bag-num" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${sel}" value="${bag[sel] || 0}" aria-label="${L('العدد', 'Count')}">
+    </div>
+    <p class="bag-list">${BOX_TYPES.filter(t => bag[t]).map(t => `${pname(t)} × ${bag[t]}`).join('، ') || L('الكيس فاضي لين الحين', 'The bag is empty so far')}</p>
     <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
     <div class="bag-tabs">${tabs}</div>
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
@@ -587,6 +595,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el && el.tagName === 'SELECT' && el.dataset.bsel !== undefined) {
+    boxSel[el.dataset.bsel] = el.value;
+    renderBoxBuilder(el.dataset.bsel);
+    return;
+  }
   if (!el || el.tagName !== 'INPUT') return;
   if (el.dataset.qnum !== undefined) {
     const n = Math.min(999, Math.max(0, Math.floor(Number(el.value) || 0)));
