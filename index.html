@@ -665,11 +665,13 @@ sheets[0].querySelector('.face.back').appendChild(sideLinks);
 
 // n = عدد الأوراق المقلوبة؛ الورقة اليمنى = صفحة 2n، واليسرى = 2n-1
 let n = 0;
+let turning = null, turnTimer = null;   // الصفحة اللي تنقلب الحين تبقى فوق كل الصفحات
 function render() {
   sheets.forEach((el, i) => {
     const flipped = i < n;
     el.classList.toggle('flipped', flipped);
-    el.style.zIndex = flipped ? i : sheets.length - i;
+    // المقلوبة تتكدس من اليسار حسب الترتيب، والباقية فوقها، والصفحة المتحركة فوق الكل
+    el.style.zIndex = (turning && i === turning.a) ? 3 * sheets.length : (flipped ? i : 2 * sheets.length - i);
     // الوجه الظاهر فقط يستقبل اللمس، حتى لا تلتقط الصفحات المخفية التمرير أو اللمس
     const front = el.querySelector('.face.front'), back = el.querySelector('.face.back');
     if (front) front.style.pointerEvents = (i === n) ? '' : 'none';
@@ -677,8 +679,13 @@ function render() {
   });
   flashHints();
 }
-function next() { if (n < sheets.length) { n++; render(); } }
-function prev() { if (n > 0) { n--; render(); } }
+function startTurn(a) {
+  turning = { a };
+  clearTimeout(turnTimer);
+  turnTimer = setTimeout(() => { turning = null; render(); }, 950);
+}
+function next() { if (n < sheets.length) { startTurn(n); n++; render(); } }
+function prev() { if (n > 0) { n--; startTurn(n); render(); } }
 function goto(p) { n = p % 2 === 0 ? p / 2 : (p + 1) / 2; render(); }
 
 document.getElementById('next').onclick = next;
@@ -687,7 +694,7 @@ document.getElementById('prev').onclick = prev;
 let dragStartX = null, dragStartY = 0, dragMoved = false, dragDir = 0, dragProgress = 0, justDragged = false, lastWheel = 0;
 let dragMode = null;      // 'flip' = تقليب الصفحة، 'scroll' = تمرير الصفحة الطويلة
 let scrollFace = null, scrollTop0 = 0;
-function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; }
+function setSheetAngle(el, deg) { el.style.transition = 'none'; el.style.transform = `rotateY(${deg}deg)`; el.style.zIndex = 3 * sheets.length; }
 function clearSheetStyle(el) { el.style.transition = ''; el.style.transform = ''; }
 let threeDown = null;   // مكان اللمس على المنتج ثلاثي الأبعاد (عشان ما يتقلب الكتاب وهو يتحرك)
 book.addEventListener('pointerdown', e => {
