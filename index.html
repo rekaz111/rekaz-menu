@@ -82,8 +82,6 @@ body{padding-bottom:86px}
 .cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3dbc3}
 .cart-item small{color:var(--muted)}
 .box-price{font-weight:800;color:var(--green);font-size:16px;margin:6px 0}
-.gift-row{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green);margin:14px 0 10px;cursor:pointer}
-.gift-row input{width:18px;height:18px;accent-color:var(--green)}
 .cart-ctrl{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cart-ctrl .qbtn{width:34px;height:34px;font-size:20px}
 .link-del{background:none;border:none;color:#9b2c2c;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:4px}
@@ -121,6 +119,11 @@ body{padding-bottom:86px}
 .box-type{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--green);cursor:pointer}
 .box-type input{width:18px;height:18px;margin:0;accent-color:var(--green);flex:none}
 .box-title{font-weight:800;color:var(--green);font-size:16px}
+.box-type{justify-content:space-between}
+.box-sum{font-weight:800;color:var(--green);margin:10px 0 4px}
+.box-sum.bad{color:#9b2c2c}
+.scroll-hint{pointer-events:none}
+.scroll-hint button{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -195,13 +198,14 @@ function stepOf(id) { return 1; }
 function savouryCount() { return cartLines().filter(({ p }) => BOX_TYPES.includes(p.id)).reduce((a, { n }) => a + n, 0); }
 function productOf(k) {
   if (k.startsWith('box:')) {
-    const types = k.slice(4).split(',').filter(t => PID[t]);
-    return types.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', types, price: 20, mafrazat: true } : null;
+    const comp = k.slice(4).split(',').filter(Boolean)
+      .map(x => { const [t, c] = x.split('='); return { t, c: Number(c) }; })
+      .filter(x => PID[x.t] && x.c > 0);
+    return comp.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', comp, price: 20, mafrazat: true } : null;
   }
   return PID[k] || null;
 }
-let boxSel = [];   // أنواع العلبة المختارة في صفحة العلبة
-const GIFT_FEE = 0;      // سعر العلبة نفسه يحدده صندوق العلبة، والإهداء ما يضيف رسوم
+let boxComp = {};    // عدد كل نوع داخل الكيس الواحد (المجموع 20)
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
 let orderType = null;     // 'car' | 'home' | null
@@ -263,26 +267,32 @@ function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
 function cartTotal() {
   let sum = 0, complete = true;
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
-  if (vals.gift && cartCount()) sum += GIFT_FEE;
   return { sum, complete };
 }
-function boxKey() { return 'box:' + [...boxSel].sort().join(','); }
+function boxTotal() { return Object.values(boxComp).reduce((a, b) => a + (b || 0), 0); }
+function boxKey() {
+  const e = Object.entries(boxComp).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
+  return 'box:' + e.map(([t, c]) => `${t}=${c}`).join(',');
+}
 function renderBoxBuilder() {
   const el = document.getElementById('boxBuilder');
   if (!el) return;
-  const key = boxKey();
-  const ready = boxSel.length > 0;
+  const total = boxTotal(), ok = total === 20, key = boxKey();
   el.innerHTML = `
-    <div class="box-title">${L('اختر المفرزنات اللي تبيها في العلبة', 'Choose the mafrazat for the box')}</div>
-    <div class="box-types">${BOX_TYPES.map(t => `<label class="box-type"><input type="checkbox" data-bt="${t}"${boxSel.includes(t) ? ' checked' : ''}> ${L(PID[t].name, PID[t].en)}</label>`).join('')}</div>
-    <p class="note">${L('داخل العلبة 10 أكياس من المفرزنات من اختيارك، وفي كل كيس 20 حبة (مثلاً من الأصابع)', 'The box holds 10 bags of mafrazat of your choice, each bag has 20 pieces (for example, fingers)')}</p>
-    <p class="box-price">${L('20 د.إ لكل علبة إهداء', 'AED 20 per gift box')}</p>
+    <div class="box-title">${L('اختر المفرزنات اللي تبيها في كل كيس', 'Choose the mafrazat for each bag')}</div>
+    <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
+      <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-bt="${t}" aria-label="إنقاص">−</button>
+      <span class="qnum">${boxComp[t] || 0}</span>
+      <button class="qbtn" type="button" data-bd="1" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
+    <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس', 'Total per bag')}: ${total} / 20</p>
     <div class="qty">
-      <button class="qbtn" type="button" data-act="minus" data-pid="${key}" aria-label="إنقاص" ${ready ? '' : 'disabled'}>−</button>
-      <span class="qnum" data-qnum="${key}">${ready ? (cart[key] || 0) : 0}</span>
-      <button class="qbtn" type="button" data-act="plus" data-pid="${key}" aria-label="زيادة" ${ready ? '' : 'disabled'}>+</button>
+      <button class="qbtn" type="button" data-act="minus" data-pid="${key}" aria-label="إنقاص" ${ok ? '' : 'disabled'}>−</button>
+      <span class="qnum" data-qnum="${key}">${ok ? (cart[key] || 0) : 0}</span>
+      <button class="qbtn" type="button" data-act="plus" data-pid="${key}" aria-label="زيادة" ${ok ? '' : 'disabled'}>+</button>
     </div>
-    <p class="note">${ready ? '' : L('اختر نوع واحد على الأقل', 'Choose at least one type')}</p>`;
+        <p class="note">${ok ? '' : L('كمّل الكيس لين يصير المجموع 20', 'Fill the bag until the total is 20')}</p>
+    <p class="note">${L('داخل العلبة 10 أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds 10 bags, each with exactly 20 pieces of any types you choose')}</p>
+`;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
 
@@ -321,7 +331,7 @@ function renderOrder() {
   let h = `<h2>${L('سلتك', 'Your cart')}</h2>`;
   lines.forEach(({ p, n }) => {
     h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b>
-      <br><small>${p.types ? p.types.map(t => L(PID[t].name, PID[t].en)).join('، ') + '<br>' : ''}${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
+      <br><small>${p.comp ? p.comp.map(x => L(PID[x.t].name, PID[x.t].en) + ' × ' + x.c).join('، ') + '<br>' : ''}${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
       <div class="cart-ctrl">
         <div class="qty">
           <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
@@ -342,11 +352,9 @@ function renderOrder() {
       <button type="button" class="seg-btn${orderType === 'home' ? ' on' : ''}" data-type="home">${L('في المنزل', 'Home delivery')}</button>
     </div>`;
 
-  h += `<label class="gift-row"><input type="checkbox" data-f="gift"${vals.gift ? ' checked' : ''}> ${L('إهداء في علبة رمضان الخضراء', 'Gift in the green REKAZ box')}</label>`;
-  if (vals.gift) h += field('giftName', L('اسم الشخص المُهدى له (اختياري)', 'Recipient name (optional)'));
 
-  if ((orderType === 'home' || vals.gift) && notMaf.length) {
-    h += `<div class="err">${vals.gift ? L('علبة الإهداء للمفرزنات فقط. احذف هذي المنتجات:', 'The gift box is for mafrazat only. Remove these items:') : L('التوصيل للبيت للمفرزنات فقط. احذف هذي المنتجات أو اختر "في السيارة":', 'Home delivery is for mafrazat only. Remove these items or choose "In my car":')}
+  if (orderType === 'home' && notMaf.length) {
+    h += `<div class="err">${L('التوصيل للبيت للمفرزنات فقط. احذف هذي المنتجات أو اختر "في السيارة":', 'Home delivery is for mafrazat only. Remove these items or choose "In my car":')}
       ${notMaf.map(p => L(p.name, p.en)).join('، ')}</div>`;
   }
 
@@ -384,8 +392,6 @@ function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
   if (savouryCount() && savouryCount() !== 20) return `الكبة والسمبوسك والأصابع لازم يكون المجموع 20 قطعة بالضبط. الحالي: ${savouryCount()}`;
   if (!orderType) return 'اختر نوع الاستلام.';
-  const notMafAll = cartLines().filter(({ p }) => !p.mafrazat);
-  if (vals.gift && notMafAll.length) return 'علبة الإهداء للمفرزنات فقط. احذف المنتجات الأخرى.';
   if (orderType === 'home') {
     const notMaf = cartLines().filter(({ p }) => !p.mafrazat);
     if (notMaf.length) return 'التوصيل للبيت للمفرزنات فقط. احذف المنتجات الأخرى أو اختر "في السيارة".';
@@ -404,7 +410,7 @@ function validate() {
 
 function buildMessage() {
   const t = cartTotal();
-  const items = cartLines().map(({ p, n }) => `- ${p.name}${p.types ? ' (' + p.types.map(t => PID[t].name).join('، ') + ')' : ''} × ${n}${BOX_TYPES.includes(p.id) ? ' حبة' : ''}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
+  const items = cartLines().map(({ p, n }) => `- ${p.name}${p.comp ? ' (' + p.comp.map(x => PID[x.t].name + ' × ' + x.c).join('، ') + ')' : ''} × ${n}${BOX_TYPES.includes(p.id) ? ' حبة' : ''}${p.price !== '' ? ' = ' + (p.price * n) + ' د.إ' : ''}`).join('\n');
   const out = [
     'طلب جديد من ركاز',
     orderType === 'car' ? '🚗 نوع الاستلام: في السيارة' : '🏠 نوع الاستلام: توصيل للمنزل',
@@ -413,8 +419,6 @@ function buildMessage() {
     items,
     `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
     '',
-    ...(vals.gift ? ['🎁 إهداء في علبة رمضان الخضراء'] : []),
-    ...(vals.gift && vals.giftName?.trim() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
     `الجوال: ${intlPhone(vals.phone)}`,
   ];
   if (orderType === 'car') {
@@ -447,7 +451,7 @@ function submitOrder() {
 document.addEventListener('click', e => {
   const modalBg = e.target.classList && e.target.classList.contains('modal-bg') ? e.target : null;
   if (modalBg) { closeModal(modalBg.id); return; }
-  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],#oSend,#orderBtn');
+  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],#oSend,#orderBtn');
   if (!t) return;
   if (t.dataset.act) {
     const id = t.dataset.pid;
@@ -458,19 +462,17 @@ document.addEventListener('click', e => {
     closeModal(t.dataset.close);
   } else if (t.dataset.type) {
     readVals(); orderType = t.dataset.type; renderOrder();
+  } else if (t.dataset.bd) {
+    const d = Number(t.dataset.bd);
+    if (d > 0 && boxTotal() >= 20) return;
+    boxComp[t.dataset.bt] = Math.max(0, (boxComp[t.dataset.bt] || 0) + d);
+    renderBoxBuilder();
   } else if (t.dataset.remove) {
     setQty(t.dataset.remove, 0); renderOrder();
   } else if (t.id === 'orderBtn') {
     renderOrder(); openModal('orderModal');
   } else if (t.id === 'oSend') {
     submitOrder();
-  }
-});
-document.addEventListener('change', e => {
-  if (e.target.dataset && e.target.dataset.bt) {
-    const t = e.target.dataset.bt;
-    boxSel = e.target.checked ? [...boxSel, t] : boxSel.filter(x => x !== t);
-    renderBoxBuilder();
   }
 });
 document.addEventListener('input', e => {
