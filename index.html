@@ -187,7 +187,7 @@ const BOX_TYPES = ['kib_meat', 'kib_chk', 'kib_chz', 'smb_spn', 'smb_chz', 'smb_
 function productOf(k) {
   if (k.startsWith('box:')) {
     const types = k.slice(4).split(',').filter(t => PID[t]);
-    return types.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', types, price: '', mafrazat: true } : null;
+    return types.length ? { id: k, name: 'علبة رمضان', en: 'Ramadan box', types, price: 20, mafrazat: true } : null;
   }
   return PID[k] || null;
 }
