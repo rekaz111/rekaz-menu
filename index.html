@@ -185,8 +185,10 @@ const PRODUCTS = [
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const BOX_TYPES = ['kib_meat', 'kib_chk', 'kib_chz', 'smb_spn', 'smb_chz', 'smb_meat', 'fg_chz', 'fg_veg', 'fg_msk'];
 // مفتاح السلة: المنتج العادي باسمه، والعلبة باختياراتها مثل box:fg_chz,kib_meat
-// المفرزنات (الكبة والسمبوسك والأصابع) تنطلب بالعدد 20 حبة للنوع الواحد
-function stepOf(id) { return BOX_TYPES.includes(id) ? 20 : 1; }
+// كل حركة + أو − تضيف أو تنقص حبة واحدة
+function stepOf(id) { return 1; }
+// مجموع حبات المفرزنات (الكبة والسمبوسك والأصابع) خارج العلبة لازم يكون 20 أو مضاعفاتها
+function savouryCount() { return cartLines().filter(({ p }) => BOX_TYPES.includes(p.id)).reduce((a, { n }) => a + n, 0); }
 function productOf(k) {
   if (k.startsWith('box:')) {
     const types = k.slice(4).split(',').filter(t => PID[t]);
@@ -325,6 +327,8 @@ function renderOrder() {
         <button class="link-del" type="button" data-remove="${p.id}">${L('حذف', 'Remove')}</button>
       </div></div>`;
   });
+  const sv = savouryCount();
+  if (sv) h += `<p class="note">${L('مجموع الكبة والسمبوسك والأصابع', 'Total kibbeh, sambousek and fingers')}: ${sv} ${sv % 20 ? L('(لازم 20 أو مضاعفاتها)', '(must be 20 or a multiple)') : '✓'}</p>`;
   h += `<div class="total"><span>${L('الإجمالي', 'Total')}</span>
       <span>${t.complete ? t.sum + ' د.إ' : L('يتحدد لاحقاً', 'To be confirmed')}</span></div>`;
 
@@ -374,6 +378,7 @@ function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971
 
 function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
+  if (savouryCount() % 20 !== 0) return `مجموع الكبة والسمبوسك والأصابع لازم يكون 20 حبة أو مضاعفاتها. الحالي: ${savouryCount()}`;
   if (!orderType) return 'اختر نوع الاستلام.';
   const notMafAll = cartLines().filter(({ p }) => !p.mafrazat);
   if (vals.gift && notMafAll.length) return 'علبة الإهداء للمفرزنات فقط. احذف المنتجات الأخرى.';
