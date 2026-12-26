@@ -157,6 +157,8 @@ body{padding-bottom:86px}
 .bag-list{font-size:14px;color:var(--muted);margin:6px 0 4px;line-height:1.7}
 .bag-qty{flex:none;gap:6px}
 .bag-qty .bag-num{width:56px}
+.box-items{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.box-item{background:#fffdf6;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-weight:700;color:var(--green)}
 </style>
 </head>
 <body>
@@ -358,36 +360,10 @@ function bagChanged(kind) {
 function renderBoxBuilder(kind) {
   const el = document.getElementById(kind === 'box' ? 'boxBuilder' : 'rboxBuilder');
   if (!el) return;
-  const bags = boxBags[kind], cur = boxCur[kind], bag = bags[cur];
-  const total = bagTotal(bag), ok = total === 20;
-  const gift = kind === 'box';
-  const sel = boxSel[kind];
-  const tabs = bags.map((b, i) => `<button class="bag-btn${bagTotal(b) === 20 ? ' done' : ''}${i === cur ? ' on' : ''}" type="button" data-kind="${kind}" data-pick-bag="${i}" aria-label="${i + 1}">${i + 1}</button>`).join('');
-  let hint = '';
-  if (boxAdded[kind]) hint = L('تمت إضافة علبة للسلة ✓ تقدر تبدأ علبة ثانية الحين.', 'A box was added to your cart ✓ You can start another box now.');
-  else if (!ok) hint = L('أضف المفرزنات لين يصير مجموع الكيس الواحد 20 حبة. تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'Add the mafrazat until one bag totals 20 pieces. You can pick any bag number above to change it.');
-  else hint = L('الكيس مكتمل ✓ تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'This bag is complete ✓ You can pick any bag number above to change it.');
   el.innerHTML = `
-    <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
-    ${boxFill[kind] ? `<div class="fill-panel"><p class="note">${L('اختر النوع اللي تبيه في هذا الكيس (20 حبة):', 'Choose the type for this bag (20 pieces):')}</p>
-      <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
-      <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
-    ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
-    <div class="bag-pick-row">
-      <select class="bag-pick" data-bsel="${kind}" aria-label="اختر الصنف">${BOX_TYPES.map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${pname(t)}</option>`).join('')}</select>
-      <span class="qty bag-qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${sel}" aria-label="إنقاص">−</button>
-      <input class="qnum qnum-in bag-num" type="number" inputmode="numeric" min="0" max="20" data-bin="${kind}" data-bt="${sel}" value="${bag[sel] || 0}" aria-label="العدد">
-      <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${sel}" aria-label="زيادة">+</button></span>
-    </div>
-    <p class="bag-list">${BOX_TYPES.filter(t => bag[t]).map(t => `${pname(t)} × ${bag[t]}`).join('، ') || L('الكيس فاضي لين الحين', 'The bag is empty so far')}</p>
-    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
-    <div class="bag-tabs">${tabs}</div>
-    <p class="note">${L('المنتجات داخل العلبة: ', 'Items in the box: ')}${BOX_TYPES.map(t => pname(t)).join('، ')}</p>
+    <div class="box-items">${BOX_TYPES.map(t => `<div class="box-item">${pname(t)}</div>`).join('')}</div>
+    <p class="note">${L('هذي العلبة 10 أكياس، كل كيس فيه 20 حبة، وتختار الحبات اللي تبيها داخل كل كيس.', 'This box holds 10 bags, each with 20 pieces, and you choose the pieces you want in each bag.')}</p>
     <p class="note">${L('الطلب يكون عن طريق تحويل للواتساب.', 'Orders are placed by WhatsApp transfer.')}</p>
-    <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
-    ${hint ? `<p class="box-hint">${hint}</p>` : ''}
-    <p class="note">${L('داخل العلبة ' + BAGS_PER_BOX + ' أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds ' + BAGS_PER_BOX + ' bags, each with exactly 20 pieces of any types you choose')}</p>
-    ${gift ? '' : `<p class="note">${L('كل ' + BAGS_PER_BOX + ' أكياس تكمّل علبة وتنضاف للسلة تلقائياً.', 'Every ' + BAGS_PER_BOX + ' bags complete a box and it is added to your cart automatically.')}</p>`}
 `;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
