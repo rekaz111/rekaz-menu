@@ -263,6 +263,7 @@ function setQty(id, n) {
   updateBar();
 }
 function cartLines() { return Object.entries(cart).map(([id, n]) => ({ p: productOf(id), n })).filter(x => x.p); }
+function hasBox() { return cartLines().some(({ p }) => p.comp); }
 function cartCount() { return Object.values(cart).reduce((a, b) => a + b, 0); }
 function cartTotal() {
   let sum = 0, complete = true;
@@ -331,7 +332,7 @@ function renderOrder() {
   let h = `<h2>${L('سلتك', 'Your cart')}</h2>`;
   lines.forEach(({ p, n }) => {
     h += `<div class="cart-item"><div><b>${L(p.name, p.en)}</b>
-      <br><small>${p.comp ? p.comp.map(x => L(PID[x.t].name, PID[x.t].en) + ' × ' + x.c).join('، ') + '<br>' : ''}${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
+      <br><small>${p.comp ? p.comp.map(x => L(PID[x.t].name, PID[x.t].en) + ' × ' + x.c).join('، ') + '<br>' + L('10 أكياس، كل كيس 20 حبة', '10 bags, 20 pieces each') + '<br>' : ''}${p.price !== '' ? (p.price * n) + ' د.إ' : L('السعر قريباً', 'Price coming soon')}</small></div>
       <div class="cart-ctrl">
         <div class="qty">
           <button class="qbtn" type="button" data-act="minus" data-pid="${p.id}" aria-label="إنقاص">−</button>
@@ -358,6 +359,7 @@ function renderOrder() {
       ${notMaf.map(p => L(p.name, p.en)).join('، ')}</div>`;
   }
 
+  if (hasBox()) h += field('giftName', L('اسم الشخص اللي تهديه العلبة', 'Recipient name for the box'), { req: true });
   if (orderType === 'car') {
     h += field('phone', L('رقم الجوال', 'Mobile number'), { req: true, type: 'tel', ph: '05XXXXXXXX' })
        + field('car', L('رقم السيارة', 'Car plate number'), { req: true, ph: 'مثال: A 12345' });
@@ -390,6 +392,7 @@ function intlPhone(s) { const d = normPhone(s); return d.startsWith('05') ? '971
 
 function validate() {
   if (!cartCount()) return 'السلة فاضية، اختر منتجات أولاً.';
+  if (hasBox() && !vals.giftName?.trim()) return 'اكتب اسم الشخص اللي تهدي له العلبة.';
   if (savouryCount() && savouryCount() !== 20) return `الكبة والسمبوسك والأصابع لازم يكون المجموع 20 قطعة بالضبط. الحالي: ${savouryCount()}`;
   if (!orderType) return 'اختر نوع الاستلام.';
   if (orderType === 'home') {
@@ -419,6 +422,7 @@ function buildMessage() {
     items,
     `الإجمالي: ${t.complete ? t.sum + ' د.إ' : 'يتحدد لاحقاً'}`,
     '',
+    ...(hasBox() ? [`اسم المُهدى له: ${vals.giftName.trim()}`] : []),
     `الجوال: ${intlPhone(vals.phone)}`,
   ];
   if (orderType === 'car') {
