@@ -131,6 +131,10 @@ body{padding-bottom:86px}
 .box-type .qbtn{width:34px;height:34px;font-size:20px}
 .box-add{width:100%;margin:10px 0}
 .box-hint{background:#f4f1e8;border-right:4px solid var(--gold);padding:10px 12px;border-radius:10px;font-weight:600;color:var(--ink);margin:10px 0 0;line-height:1.7}
+.bag-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.bag-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:800;font-size:15px;cursor:pointer;padding:0}
+.bag-btn.done{background:var(--green);color:#fff}
+.bag-btn.on{box-shadow:0 0 0 3px var(--gold)}
 </style>
 </head>
 <body>
@@ -216,8 +220,9 @@ function productOf(k) {
   return PID[k] || null;
 }
 const BAGS_PER_BOX = 10;                  // العلبة = 10 أكياس، وكل كيس 20 حبة بالضبط
-const boxComps = { box: {}, rbox: {} };    // الكيس الحالي
-const boxBags = { box: [], rbox: [] };     // الأكياس المكتملة داخل العلبة الحالية
+const newBags = () => Array.from({ length: BAGS_PER_BOX }, () => ({}));
+const boxBags = { box: newBags(), rbox: newBags() };   // الأكياس العشرة لكل علبة (كل كيس يكمل 20)
+const boxCur = { box: 0, rbox: 0 };                    // الكيس الحالي اللي يتعدل
 const boxAdded = { box: false, rbox: false };
 const CITIES = ['أبوظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'];
 const cart = {};          // { productId: qty }
@@ -283,7 +288,7 @@ function cartTotal() {
   cartLines().forEach(({ p, n }) => { if (p.price === '') complete = false; else sum += p.price * n; });
   return { sum, complete };
 }
-function boxTotal(kind) { return Object.values(boxComps[kind]).reduce((a, b) => a + (b || 0), 0); }
+function bagTotal(bag) { return Object.values(bag).reduce((a, b) => a + (b || 0), 0); }
 function hasGiftBox() { return cartLines().some(({ p }) => p.id.startsWith('box:')); }
 function boxKey(kind, comp) {
   const e = Object.entries(comp).filter(([, c]) => c > 0).sort(([a], [b]) => (a < b ? -1 : 1));
@@ -292,21 +297,23 @@ function boxKey(kind, comp) {
 function renderBoxBuilder(kind) {
   const el = document.getElementById(kind === 'box' ? 'boxBuilder' : 'rboxBuilder');
   if (!el) return;
-  const comp = boxComps[kind];
-  const total = boxTotal(kind), ok = total === 20;
-  const bagNo = boxBags[kind].length + 1;
+  const bags = boxBags[kind], cur = boxCur[kind], bag = bags[cur];
+  const total = bagTotal(bag), ok = total === 20;
   const gift = kind === 'box';
+  const tabs = bags.map((b, i) => `<button class="bag-btn${bagTotal(b) === 20 ? ' done' : ''}${i === cur ? ' on' : ''}" type="button" data-kind="${kind}" data-pick-bag="${i}" aria-label="${i + 1}">${i + 1}</button>`).join('');
   let hint = '';
   if (boxAdded[kind]) hint = L('تمت إضافة علبة للسلة ✓ تقدر تبدأ علبة ثانية الحين.', 'A box was added to your cart ✓ You can start another box now.');
-  else if (!ok) hint = L('أضف المفرزنات لين يصير مجموع الكيس 20 حبة، وبعدها ينتقل للكيس اللي بعده.', 'Add the mafrazat until the bag totals 20 pieces, then you move on to the next bag.');
+  else if (!ok) hint = L('أضف المفرزنات لين يصير مجموع الكيس 20 حبة. تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'Add the mafrazat until the bag totals 20 pieces. You can pick any bag number above to change it.');
+  else hint = L('الكيس مكتمل ✓ تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'This bag is complete ✓ You can pick any bag number above to change it.');
   el.innerHTML = `
-    <div class="box-title">${L('الكيس ' + bagNo + ' من ' + BAGS_PER_BOX, 'Bag ' + bagNo + ' of ' + BAGS_PER_BOX)}</div>
+    <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
+    <div class="bag-tabs">${tabs}</div>
     ${gift ? `<p class="box-only">${L('العلبة للأهداء', 'The box is for gifting')}</p>` : ''}
     <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
       <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-kind="${kind}" data-bt="${t}" aria-label="إنقاص">−</button>
-      <span class="qnum">${comp[t] || 0}</span>
+      <span class="qnum">${bag[t] || 0}</span>
       <button class="qbtn" type="button" data-bd="1" data-kind="${kind}" data-bt="${t}" aria-label="زيادة">+</button></span></div>`).join('')}</div>
-    <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس', 'Total in this bag')}: ${total} / 20</p>
+    <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس الواحد', 'Total in one bag')}: ${total} / 20</p>
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
     <p class="note">${L('داخل العلبة ' + BAGS_PER_BOX + ' أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds ' + BAGS_PER_BOX + ' bags, each with exactly 20 pieces of any types you choose')}</p>
     ${gift ? '' : `<p class="note">${L('كل ' + BAGS_PER_BOX + ' أكياس تكمّل علبة وتنضاف للسلة تلقائياً.', 'Every ' + BAGS_PER_BOX + ' bags complete a box and it is added to your cart automatically.')}</p>`}
@@ -472,7 +479,7 @@ function submitOrder() {
 document.addEventListener('click', e => {
   const modalBg = e.target.classList && e.target.classList.contains('modal-bg') ? e.target : null;
   if (modalBg) { closeModal(modalBg.id); return; }
-  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],#oSend,#orderBtn');
+  const t = e.target.closest('[data-act],[data-close],[data-type],[data-remove],[data-bd],[data-pick-bag],#oSend,#orderBtn');
   if (!t) return;
   if (t.dataset.act) {
     const id = t.dataset.pid;
@@ -483,24 +490,32 @@ document.addEventListener('click', e => {
     closeModal(t.dataset.close);
   } else if (t.dataset.type) {
     readVals(); orderType = t.dataset.type; renderOrder();
+  } else if (t.dataset.pickBag !== undefined) {
+    boxCur[t.dataset.kind] = Number(t.dataset.pickBag);
+    renderBoxBuilder(t.dataset.kind);
   } else if (t.dataset.bd) {
     const kind = t.dataset.kind, d = Number(t.dataset.bd), bt = t.dataset.bt;
-    if (d > 0 && boxTotal(kind) >= 20) return;
+    const bags = boxBags[kind];
+    const bag = bags[boxCur[kind]];
+    if (d > 0 && bagTotal(bag) >= 20) return;
     boxAdded[kind] = false;
-    const comp = boxComps[kind];
-    comp[bt] = Math.max(0, (comp[bt] || 0) + d);
-    if (boxTotal(kind) === 20) {
-      // الكيس اكتمل: يتسجل ويبدأ الكيس اللي بعده
-      boxBags[kind].push({ ...comp });
-      boxComps[kind] = {};
-      if (boxBags[kind].length === BAGS_PER_BOX) {
-        // العلبة اكتملت: تنضاف للسلة تلقائياً وتبدأ علبة جديدة
+    bag[bt] = Math.max(0, (bag[bt] || 0) + d);
+    if (bagTotal(bag) === 20) {
+      if (bags.every(b => bagTotal(b) === 20)) {
+        // كل الأكياس العشرة مكتملة: تنضاف العلبة للسلة تلقائياً وتبدأ علبة جديدة
         const sum = {};
-        boxBags[kind].forEach(bag => Object.entries(bag).forEach(([x, c]) => { sum[x] = (sum[x] || 0) + c; }));
+        bags.forEach(b => Object.entries(b).forEach(([x, c]) => { sum[x] = (sum[x] || 0) + c; }));
         const k = boxKey(kind, sum);
         setQty(k, (cart[k] || 0) + 1);
-        boxBags[kind] = [];
+        boxBags[kind] = newBags();
+        boxCur[kind] = 0;
         boxAdded[kind] = true;
+      } else {
+        // انتقل تلقائياً لأول كيس غير مكتمل
+        for (let n = 1; n <= BAGS_PER_BOX; n++) {
+          const idx = (boxCur[kind] + n) % BAGS_PER_BOX;
+          if (bagTotal(bags[idx]) !== 20) { boxCur[kind] = idx; break; }
+        }
       }
     }
     renderBoxBuilder(kind);
