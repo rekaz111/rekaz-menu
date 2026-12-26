@@ -306,6 +306,7 @@ function renderBoxBuilder(kind) {
     <p class="box-sum${ok ? '' : ' bad'}">${L('المجموع في الكيس', 'Total per bag')}: ${total} / 20</p>
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
     <p class="note">${L('داخل العلبة 10 أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds 10 bags, each with exactly 20 pieces of any types you choose')}</p>
+    ${gift ? '' : `<p class="note">${L('كل 20 حبة تكمّل علبة وتنضاف للسلة تلقائياً.', 'Every 20 pieces complete a box and it is added to your cart automatically.')}</p>`}
 `;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
