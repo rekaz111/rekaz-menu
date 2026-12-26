@@ -359,8 +359,6 @@ function renderBoxBuilder(kind) {
   else hint = L('الكيس مكتمل ✓ تقدر تختار أي كيس من الأرقام فوق وتعدّله.', 'This bag is complete ✓ You can pick any bag number above to change it.');
   el.innerHTML = `
     <div class="box-title">${L('الكيس رقم ' + (cur + 1), 'Bag ' + (cur + 1))}</div>
-    <div class="bag-tabs">${tabs}</div>
-    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
     ${boxFill[kind] ? `<div class="fill-panel"><p class="note">${L('اختر النوع اللي تبيه في هذا الكيس (20 حبة):', 'Choose the type for this bag (20 pieces):')}</p>
       <div class="fill-types">${BOX_TYPES.map(t => `<button class="fill-type" type="button" data-kind="${kind}" data-fill-type="${t}">${L(PID[t].name, PID[t].en)}</button>`).join('')}</div>
       <button class="link-del" type="button" data-kind="${kind}" data-fill-cancel="1">${L('إلغاء', 'Cancel')}</button></div>` : ''}
@@ -373,6 +371,8 @@ function renderBoxBuilder(kind) {
     ${hint ? `<p class="box-hint">${hint}</p>` : ''}
     <p class="note">${L('داخل العلبة ' + BAGS_PER_BOX + ' أكياس، وكل كيس فيه 20 قطعة بالضبط من أي نوع تختاره', 'The box holds ' + BAGS_PER_BOX + ' bags, each with exactly 20 pieces of any types you choose')}</p>
     ${gift ? '' : `<p class="note">${L('كل ' + BAGS_PER_BOX + ' أكياس تكمّل علبة وتنضاف للسلة تلقائياً.', 'Every ' + BAGS_PER_BOX + ' bags complete a box and it is added to your cart automatically.')}</p>`}
+    <p class="note">${L('اضغط مرتين على رقم الكيس عشان تعبّيه كله بنوع واحد (20 حبة). انزل تحت عشان تختار النوع.', 'Double-tap a bag number to fill it with one type (20 pieces). Scroll down to choose the type.')}</p>
+    <div class="bag-tabs">${tabs}</div>
 `;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
