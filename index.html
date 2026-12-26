@@ -124,6 +124,7 @@ body{padding-bottom:86px}
 .box-sum.bad{color:#9b2c2c}
 .scroll-hint{pointer-events:none}
 .scroll-hint button{pointer-events:auto}
+.box-only{font-weight:800;color:#9b2c2c;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -281,6 +282,7 @@ function renderBoxBuilder() {
   const total = boxTotal(), ok = total === 20, key = boxKey();
   el.innerHTML = `
     <div class="box-title">${L('اختر المفرزنات اللي تبيها في كل كيس', 'Choose the mafrazat for each bag')}</div>
+    <p class="box-only">${L('العلبة للإهداء فقط', 'This box is for gifts only')}</p>
     <div class="box-types">${BOX_TYPES.map(t => `<div class="box-type"><span>${L(PID[t].name, PID[t].en)}</span>
       <span class="qty"><button class="qbtn" type="button" data-bd="-1" data-bt="${t}" aria-label="إنقاص">−</button>
       <span class="qnum">${boxComp[t] || 0}</span>
