@@ -9,15 +9,16 @@
 <style>
 :root{--green:#1f3d12;--green-d:#142a0b;--gold:#d9ab3a;--gold-l:#f3d88a;--cream:#fbf6e9;--ink:#1d2a14;--muted:#5a6b48}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Cairo',Tahoma,'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
-header{position:sticky;top:0;z-index:10;background:var(--green-d);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 18px}
+html,body{height:100%;overflow:hidden}
+body{margin:0;font-family:'Cairo',Tahoma,'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;box-sizing:border-box;padding-bottom:86px}
+header{position:relative;flex:none;z-index:10;background:var(--green-d);border-bottom:2px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 18px}
 .brand{color:var(--gold-l);font-weight:800;font-size:22px;text-decoration:none}
 nav a{color:#fff;text-decoration:none;margin-inline-start:14px;padding:6px 2px;border-bottom:2px solid transparent}
 nav a:hover{color:var(--gold-l);border-color:var(--gold)}
-main{padding:30px 12px 50px}
-.stage{max-width:1120px;margin:0 auto}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 12px 12px;box-sizing:border-box}
+.stage{max-width:1120px;width:100%;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
 .board{position:relative;padding:18px;background:var(--green-d);border-radius:22px;box-shadow:0 18px 40px rgba(20,42,11,.35)}
-.book{position:relative;height:min(780px,calc(100vh - 240px));min-height:480px;perspective:2400px;cursor:pointer;user-select:none;touch-action:pan-y}
+.book{position:relative;flex:1 1 0;height:auto;min-height:380px;perspective:2400px;cursor:pointer;user-select:none;touch-action:pan-y}
 .sheet{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
 .sheet.flipped{transform:rotateY(-180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffdf6;border:1px solid #d8cfb0;padding:22px;overflow:auto;cursor:default}
@@ -61,7 +62,7 @@ html.lang-en .ar{display:none}
 @media (max-width:700px){.book{height:min(700px,calc(100svh - 270px));min-height:440px}header{padding:8px 12px}.brand{font-size:18px}nav a{margin-inline-start:10px;font-size:14px}main{padding:16px 10px 30px}.three,.food{height:210px}.face{padding:14px}}
 
 /* ===== الطلب والسلة ===== */
-body{padding-bottom:86px}
+
 .order-slot{margin-top:10px;padding:10px 14px;border:1px solid var(--gold);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .price-line{font-weight:800;color:#7a5a10;font-size:16px}
 .qty{display:inline-flex;align-items:center;gap:14px;direction:ltr}
@@ -162,6 +163,7 @@ body{padding-bottom:86px}
 .box-wa{text-align:center;margin:14px 0 4px}
 .box-wa .btn-solid{display:inline-block;text-decoration:none}
 .face::after{content:"";display:block;height:64px}
+.book{height:auto;flex:1 1 0;min-height:380px}
 </style>
 </head>
 <body>
