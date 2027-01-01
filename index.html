@@ -212,14 +212,14 @@ const COVER_HTML = `<div class="cover-wrap"><img src="data:image/webp;base64,Ukl
 // ===== المنتجات والطلب =====
 // mafrazat: true = مفرزنات (تنطلب للتوصيل للبيت). عدّل القيم هنا.
 const PRODUCTS = [
-  { id: 'hotchoc', name: 'هوت شوكلت بالشعير',        en: 'Hot chocolate with barley',   price: '', mafrazat: false },
-  { id: 'talbina', name: 'تلبينة بالشعير والمكسرات', en: 'Barley talbina with nuts',    price: '', mafrazat: false },
-  { id: 'date',    name: 'كيكة التمر',               en: 'Date cake',                   price: '', mafrazat: false },
-  { id: 'karak',   name: 'كرك',                      en: 'Karak',                       price: '', mafrazat: false },
-  { id: 'lemon',   name: 'حبة الحمراء',             en: 'Lemon tea',                   price: '', mafrazat: false },
-  { id: 'gurs',    name: 'قرص عقيلي',                en: 'Gurs Aqeeli',                 price: '', mafrazat: false },
-  { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: '', mafrazat: false },
-  { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: '', mafrazat: false },
+  { id: 'hotchoc', name: 'هوت شوكلت بالشعير',        en: 'Hot chocolate with barley',   price: 15, mafrazat: false },
+  { id: 'talbina', name: 'تلبينة بالشعير والمكسرات', en: 'Barley talbina with nuts',    price: 10, mafrazat: false },
+  { id: 'date',    name: 'كيكة التمر',               en: 'Date cake',                   price: 15, mafrazat: false },
+  { id: 'karak',   name: 'كرك',                      en: 'Karak',                       price: 5, mafrazat: false },
+  { id: 'lemon',   name: 'حبة الحمراء',             en: 'Lemon tea',                   price: 10, mafrazat: false },
+  { id: 'gurs',    name: 'قرص عقيلي',                en: 'Gurs Aqeeli',                 price: 15, mafrazat: false },
+  { id: 'pancake', name: 'بانكيك بالتلبينة',         en: 'Talbina pancakes',            price: 15, mafrazat: false },
+  { id: 'cookie',  name: 'كوكيز التلبينة',           en: 'Talbina cookies',             price: 12, mafrazat: false },
   { id: 'kib_meat', name: 'كبة لحم',               en: 'Meat kibbeh',                 price: '', mafrazat: true },
   { id: 'kib_chk',  name: 'كبة دجاج',              en: 'Chicken kibbeh',              price: '', mafrazat: true },
   { id: 'kib_chz',  name: 'كبة جبنة',              en: 'Cheese kibbeh',               price: '', mafrazat: true },
@@ -229,7 +229,7 @@ const PRODUCTS = [
   { id: 'fg_chz',   name: 'أصابع الجبن',           en: 'Cheese fingers',              price: '', mafrazat: true },
   { id: 'fg_veg',   name: 'أصابع الخضروات',        en: 'Vegetable fingers',           price: '', mafrazat: true },
   { id: 'fg_msk',   name: 'أصابع المسخن',          en: 'Musakhan fingers',            price: '', mafrazat: true },
-  { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 13, mafrazat: true },
+  { id: 'jar',     name: 'تلبينة',                   en: 'Talbina',                     price: 45, mafrazat: true },
 ];
 const PID = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const BOX_TYPES = ['kib_meat', 'kib_chk', 'kib_chz', 'smb_spn', 'smb_chz', 'smb_meat', 'fg_chz', 'fg_veg', 'fg_msk'];
