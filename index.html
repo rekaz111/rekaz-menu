@@ -165,6 +165,9 @@ html.lang-en .ar{display:none}
 .face::after{content:"";display:block;height:64px}
 .book{height:auto;flex:1 1 0;min-height:380px}
 .copyright{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);margin:0}
+.scroll-top{position:sticky;top:0;z-index:5;display:flex;justify-content:center;height:0;pointer-events:none;overflow:visible}
+.scroll-top button{pointer-events:auto;margin-top:2px;background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
+.scroll-top.hide{display:none}
 </style>
 </head>
 <body>
@@ -277,7 +280,13 @@ function addScrollHints() {
     d.innerHTML = `<button type="button" aria-label="انزل">${L('انزل ↓', 'Scroll ↓')}</button>`;
     d.querySelector('button').addEventListener('click', () => f.scrollBy({ top: f.clientHeight * 0.8, behavior: 'smooth' }));
     f.appendChild(d);
-    f.style.touchAction = 'none';
+    const u = document.createElement('div');
+    u.className = 'scroll-top hide';
+    u.innerHTML = `<button type="button" aria-label="اطلع">${L('↑ فوق', '↑ Top')}</button>`;
+    u.querySelector('button').addEventListener('click', () => f.scrollTo({ top: 0, behavior: 'smooth' }));
+    f.insertBefore(u, f.firstChild);
+    f.addEventListener('scroll', () => u.classList.toggle('hide', f.scrollTop < 30), { passive: true });
+    f.style.touchAction = 'pan-y';
     // الزر يظهر ثواني وقت فتح الصفحة، ويختفي إذا بدأ العميل ينزل أو وصل للأسفل
     f.addEventListener('scroll', () => { d.dataset.end = ''; d.classList.add('hide'); }, { passive: true });
     d.dataset.end = f.scrollTop + f.clientHeight >= f.scrollHeight - 4 ? '1' : '';
@@ -670,6 +679,7 @@ sheets[0].querySelector('.face.back').appendChild(sideLinks);
 let n = 0;
 let turning = null, turnTimer = null;   // الصفحة اللي تنقلب الحين تبقى فوق كل الصفحات
 function render() {
+  document.querySelectorAll('.face').forEach(f => { if (f.scrollTop) f.scrollTop = 0; });
   sheets.forEach((el, i) => {
     const flipped = i < n;
     el.classList.toggle('flipped', flipped);
