@@ -277,12 +277,12 @@ function addScrollHints() {
     if (f.scrollHeight <= f.clientHeight + 4) return;
     const d = document.createElement('div');
     d.className = 'scroll-hint';
-    d.innerHTML = `<button type="button" aria-label="انزل">${L('انزل ↓', 'Scroll ↓')}</button>`;
+    d.innerHTML = `<button type="button" aria-label="انزل">↓</button>`;
     d.querySelector('button').addEventListener('click', () => f.scrollBy({ top: f.clientHeight * 0.8, behavior: 'smooth' }));
     f.appendChild(d);
     const u = document.createElement('div');
     u.className = 'scroll-top hide';
-    u.innerHTML = `<button type="button" aria-label="اطلع">${L('↑ فوق', '↑ Top')}</button>`;
+    u.innerHTML = `<button type="button" aria-label="اطلع">↑</button>`;
     u.querySelector('button').addEventListener('click', () => f.scrollTo({ top: 0, behavior: 'smooth' }));
     f.insertBefore(u, f.firstChild);
     f.addEventListener('scroll', () => u.classList.toggle('hide', f.scrollTop < 30), { passive: true });
