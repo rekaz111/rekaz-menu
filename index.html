@@ -246,7 +246,7 @@ function productOf(k) {
       .filter(x => PID[x.t] && x.c > 0);
     if (!comp.length) return null;
     const reg = m[1] === 'rbox';
-    return { id: k, name: reg ? 'العلبة العادية' : 'علبة رمضان', en: reg ? 'Regular box' : 'Ramadan box', comp, price: 20, mafrazat: true };
+    return { id: k, name: reg ? 'العلبة العادية' : 'علبة رمضان', en: reg ? 'Regular box' : 'Ramadan box', comp, price: reg ? 20 : 420, mafrazat: true };
   }
   return PID[k] || null;
 }
