@@ -648,9 +648,7 @@ const PAGES = [
      <p><b>${L('العنوان', 'Address')}:</b> ${CONTACT.address ? L(CONTACT.address, CONTACT.addressEn) : L('قريباً', 'Coming soon')}</p>
      <p><a class="btn" target="_blank" href="https://maps.app.goo.gl/jmwviaLERA2n9Uvw9"><svg viewBox="0 0 22 30" width="16" height="22" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><path d="M11 0C4.9 0 0 4.9 0 11c0 8.2 11 19 11 19s11-10.8 11-19C22 4.9 17.1 0 11 0z" fill="currentColor"/><circle cx="11" cy="11" r="4" fill="#1b2d10"/></svg>${L('موقعنا', 'Our location')}</a></p>
      <p><b>${L('ساعات العمل', 'Opening hours')}:</b> ${CONTACT.hours || L('قريباً', 'Coming soon')}</p></div>`,
-  '<div style="height:100%"></div>',
-  `<h2>${L('ركاز', 'REKAZ')}</h2><div class="info"><p>${L('سعادة يومك تبدأ من ركاز 🌾', 'Your happy day starts with REKAZ 🌾')}</p><p class="copyright">${L('© 2027 ركاز. جميع الحقوق محفوظة.', '© 2027 REKAZ. All rights reserved.')}</p></div>`,
-  '<div style="height:100%;background:#1f3d12"></div>'
+  `<div style="height:100%;background:#1f3d12;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;text-align:center;color:#e9c46a;font-size:13px">${L('© 2027 ركاز. جميع الحقوق محفوظة.', '© 2027 REKAZ. All rights reserved.')}</div>`
 ];
 
 const book = document.getElementById('book');
