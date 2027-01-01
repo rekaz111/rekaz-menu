@@ -107,7 +107,7 @@ html.lang-en .ar{display:none}
 .qty{gap:8px}
 .qbtn{width:36px;height:36px;font-size:20px}
 .ctrl{margin-top:10px}
-.scroll-hint{position:sticky;bottom:0;display:flex;justify-content:center;padding:14px 0 2px;margin-top:8px;background:linear-gradient(rgba(255,253,246,0),#fffdf6 55%)}
+.scroll-hint{position:sticky;bottom:0;display:flex;justify-content:center;padding:14px 0 2px;margin-top:8px;background:none}
 .scroll-hint button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;background:var(--green);color:var(--gold-l);border:1px solid var(--gold);border-radius:50%;font:inherit;font-size:20px;line-height:1;cursor:pointer}
 .scroll-hint button:hover{background:var(--gold);color:var(--green-d)}
 .scroll-hint.hide{display:none}
@@ -277,12 +277,12 @@ function addScrollHints() {
     if (f.scrollHeight <= f.clientHeight + 4) return;
     const d = document.createElement('div');
     d.className = 'scroll-hint';
-    d.innerHTML = `<button type="button" aria-label="انزل">↓</button>`;
+    d.innerHTML = `<button type="button" aria-label="انزل"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>`;
     d.querySelector('button').addEventListener('click', () => f.scrollBy({ top: f.clientHeight * 0.8, behavior: 'smooth' }));
     f.appendChild(d);
     const u = document.createElement('div');
     u.className = 'scroll-top hide';
-    u.innerHTML = `<button type="button" aria-label="اطلع">↑</button>`;
+    u.innerHTML = `<button type="button" aria-label="اطلع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`;
     u.querySelector('button').addEventListener('click', () => f.scrollTo({ top: 0, behavior: 'smooth' }));
     f.insertBefore(u, f.firstChild);
     f.addEventListener('scroll', () => u.classList.toggle('hide', f.scrollTop < 30), { passive: true });
