@@ -379,7 +379,7 @@ function renderBoxBuilder(kind) {
     <div class="box-items">${BOX_TYPES.map(t => `<div class="box-item">${pname(t)}</div>`).join('')}</div>
     <p class="note">${L('هذي العلبة 10 أكياس، كل كيس فيه 20 حبة، وتختار الحبات اللي تبيها داخل كل كيس.', 'This box holds 10 bags, each with 20 pieces, and you choose the pieces you want in each bag.')}</p>
     <p class="note">${L('الطلب يكون عن طريق تحويل للواتساب.', 'Orders are placed by WhatsApp transfer.')}</p>
-    <p class="box-wa"><a class="btn-solid" href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(kind === 'box' ? 'أبي أطلب علبة الإهداء' : 'أبي أطلب العلبة العادية')}" target="_blank" rel="noopener">${L('تحويل للواتساب', 'Transfer to WhatsApp')}</a></p>
+    <p class="box-wa"><a class="btn-solid" aria-label="واتساب" href="https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(kind === 'box' ? 'أبي أطلب علبة الإهداء' : 'أبي أطلب العلبة العادية')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3 2.5 6 5.5 6.5l1-1.5-2-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-2z"/></svg></a></p>
 `;
 }
 function updateBar() { const el = document.getElementById('cartCount'); if (el) el.textContent = cartCount(); }
